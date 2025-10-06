@@ -210,7 +210,7 @@ export default function CodeEditorPage() {
               ? 'grid grid-cols-3'
               : [showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 2
               ? 'grid grid-cols-2'
-              : 'flex'
+              : 'flex w-full'
           }`}>
             {showHtmlEditor && (
               <CodeEditor
