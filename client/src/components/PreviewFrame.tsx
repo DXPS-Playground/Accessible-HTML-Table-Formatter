@@ -73,7 +73,7 @@ export default function PreviewFrame({
         </div>
         {width && (
           <div className="px-2 py-0.5 text-xs font-mono text-muted-foreground border border-border rounded bg-background">
-            {width}px
+            Width: {width}px
           </div>
         )}
       </div>
