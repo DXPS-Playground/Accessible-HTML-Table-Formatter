@@ -1,0 +1,261 @@
+import { useState, useEffect } from "react";
+import { ChevronUp, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import CodeEditor from "@/components/CodeEditor";
+import AccessibilityHint from "@/components/AccessibilityHint";
+
+const INITIAL_HTML = `<table>
+  <caption>Found Pets Intake List</caption>
+  <thead>
+    <tr>
+      <th scope="col">Animal ID</th>
+      <th scope="col">Breed</th>
+      <th scope="col">Gender</th>
+      <th scope="col">Admission Date</th>
+      <th scope="col">Location Found</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A123456</td>
+      <td>Chow Chow</td>
+      <td>Female</td>
+      <td><time datetime="2016-06-16">06/16/2016</time></td>
+      <td>123 Main Street, Austin TX 78701</td>
+    </tr>
+    <tr>
+      <td>A789012</td>
+      <td>Labrador Retriever</td>
+      <td>Male</td>
+      <td><time datetime="2016-06-18">06/18/2016</time></td>
+      <td>456 Oak Avenue, Austin TX 78702</td>
+    </tr>
+    <tr>
+      <td>A345678</td>
+      <td>Domestic Shorthair</td>
+      <td>Female</td>
+      <td><time datetime="2016-06-20">06/20/2016</time></td>
+      <td>789 Elm Street, Austin TX 78703</td>
+    </tr>
+  </tbody>
+</table>`;
+
+const INITIAL_CSS = `table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+caption {
+  font-weight: bold;
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  text-align: left;
+}
+
+th {
+  background: #f3f4f6;
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  border: 1px solid #d1d5db;
+}
+
+td {
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+}
+
+tr:nth-child(even) {
+  background: #f9fafb;
+}`;
+
+const INITIAL_JS = `// JavaScript for interactive features
+console.log('Preview loaded');`;
+
+export default function CodeEditorPage() {
+  const [htmlCode, setHtmlCode] = useState(INITIAL_HTML);
+  const [cssCode, setCssCode] = useState(INITIAL_CSS);
+  const [jsCode, setJsCode] = useState(INITIAL_JS);
+  
+  const [hints, setHints] = useState<string[]>([]);
+  const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
+  const [showHtmlEditor, setShowHtmlEditor] = useState(true);
+  const [showCssEditor, setShowCssEditor] = useState(false);
+  const [showJsEditor, setShowJsEditor] = useState(false);
+
+  // Load from localStorage on mount
+  useEffect(() => {
+    const savedHtml = localStorage.getItem("playground-html");
+    const savedCss = localStorage.getItem("playground-css");
+    const savedJs = localStorage.getItem("playground-js");
+    
+    if (savedHtml) setHtmlCode(savedHtml);
+    if (savedCss) setCssCode(savedCss);
+    if (savedJs) setJsCode(savedJs);
+  }, []);
+
+  // Save to localStorage when code changes
+  useEffect(() => {
+    localStorage.setItem("playground-html", htmlCode);
+    checkAccessibility(htmlCode);
+  }, [htmlCode]);
+
+  useEffect(() => {
+    localStorage.setItem("playground-css", cssCode);
+  }, [cssCode]);
+
+  useEffect(() => {
+    localStorage.setItem("playground-js", jsCode);
+  }, [jsCode]);
+
+  const checkAccessibility = (html: string) => {
+    const newHints: string[] = [];
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+    
+    const tables = doc.querySelectorAll("table");
+    tables.forEach((table, index) => {
+      if (!table.querySelector("caption")) {
+        newHints.push(`Table ${index + 1}: Missing <caption> element. Add a caption to describe the table purpose.`);
+      }
+      
+      const ths = table.querySelectorAll("th");
+      let hasScope = false;
+      ths.forEach((th) => {
+        if (th.hasAttribute("scope")) hasScope = true;
+      });
+      if (ths.length > 0 && !hasScope) {
+        newHints.push(`Table ${index + 1}: Missing scope attributes. Add scope="col" or scope="row" to <th> elements.`);
+      }
+      
+      const imgs = table.querySelectorAll("img");
+      imgs.forEach((img, imgIndex) => {
+        if (!img.hasAttribute("alt")) {
+          newHints.push(`Table ${index + 1}, Image ${imgIndex + 1}: Missing alt text. Add descriptive alt attribute.`);
+        }
+      });
+    });
+    
+    setHints(newHints);
+  };
+
+  const removeHint = (index: number) => {
+    setHints((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="h-full flex flex-col overflow-hidden">
+      {/* Editors Section */}
+      <div className={`border-b border-border ${isEditorsCollapsed ? '' : 'flex-1'}`}>
+        <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
+          <div className="flex items-center gap-4">
+            <span className="text-sm font-medium text-foreground">Code Editors</span>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5">
+                <Checkbox
+                  id="show-html"
+                  checked={showHtmlEditor}
+                  onCheckedChange={(checked) => setShowHtmlEditor(checked as boolean)}
+                  data-testid="checkbox-html-editor"
+                />
+                <Label htmlFor="show-html" className="text-xs font-normal cursor-pointer">
+                  HTML
+                </Label>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Checkbox
+                  id="show-css"
+                  checked={showCssEditor}
+                  onCheckedChange={(checked) => setShowCssEditor(checked as boolean)}
+                  data-testid="checkbox-css-editor"
+                />
+                <Label htmlFor="show-css" className="text-xs font-normal cursor-pointer">
+                  CSS
+                </Label>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Checkbox
+                  id="show-js"
+                  checked={showJsEditor}
+                  onCheckedChange={(checked) => setShowJsEditor(checked as boolean)}
+                  data-testid="checkbox-js-editor"
+                />
+                <Label htmlFor="show-js" className="text-xs font-normal cursor-pointer">
+                  JavaScript
+                </Label>
+              </div>
+            </div>
+          </div>
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={() => setIsEditorsCollapsed(!isEditorsCollapsed)}
+            data-testid="button-toggle-editors"
+            aria-label={isEditorsCollapsed ? "Expand editors" : "Collapse editors"}
+            aria-expanded={!isEditorsCollapsed}
+          >
+            {isEditorsCollapsed ? (
+              <ChevronDown className="w-4 h-4" />
+            ) : (
+              <ChevronUp className="w-4 h-4" />
+            )}
+          </Button>
+        </div>
+        {!isEditorsCollapsed && (
+          <div className={`h-[calc(100%-2.5rem)] gap-4 p-4 ${
+            [showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 3
+              ? 'grid grid-cols-3'
+              : [showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 2
+              ? 'grid grid-cols-2'
+              : 'flex'
+          }`}>
+            {showHtmlEditor && (
+              <CodeEditor
+                title="HTML"
+                language="html"
+                value={htmlCode}
+                onChange={setHtmlCode}
+                data-testid="input-html"
+              />
+            )}
+            {showCssEditor && (
+              <CodeEditor
+                title="CSS"
+                language="css"
+                value={cssCode}
+                onChange={setCssCode}
+                data-testid="input-css"
+              />
+            )}
+            {showJsEditor && (
+              <CodeEditor
+                title="JavaScript"
+                language="javascript"
+                value={jsCode}
+                onChange={setJsCode}
+                data-testid="input-javascript"
+              />
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Accessibility Hints */}
+      {hints.length > 0 && (
+        <div className="px-4 py-2 space-y-2 border-b border-border bg-muted/10">
+          {hints.map((hint, index) => (
+            <AccessibilityHint
+              key={index}
+              message={hint}
+              onClose={() => removeHint(index)}
+              data-testid={`hint-${index}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
