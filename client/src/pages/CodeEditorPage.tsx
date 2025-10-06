@@ -210,34 +210,40 @@ export default function CodeEditorPage() {
               ? 'grid grid-cols-3'
               : [showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 2
               ? 'grid grid-cols-2'
-              : 'flex w-full'
+              : 'flex'
           }`}>
             {showHtmlEditor && (
-              <CodeEditor
-                title="HTML"
-                language="html"
-                value={htmlCode}
-                onChange={setHtmlCode}
-                data-testid="input-html"
-              />
+              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'flex-1' : ''}>
+                <CodeEditor
+                  title="HTML"
+                  language="html"
+                  value={htmlCode}
+                  onChange={setHtmlCode}
+                  data-testid="input-html"
+                />
+              </div>
             )}
             {showCssEditor && (
-              <CodeEditor
-                title="CSS"
-                language="css"
-                value={cssCode}
-                onChange={setCssCode}
-                data-testid="input-css"
-              />
+              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'flex-1' : ''}>
+                <CodeEditor
+                  title="CSS"
+                  language="css"
+                  value={cssCode}
+                  onChange={setCssCode}
+                  data-testid="input-css"
+                />
+              </div>
             )}
             {showJsEditor && (
-              <CodeEditor
-                title="JavaScript"
-                language="javascript"
-                value={jsCode}
-                onChange={setJsCode}
-                data-testid="input-javascript"
-              />
+              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'flex-1' : ''}>
+                <CodeEditor
+                  title="JavaScript"
+                  language="javascript"
+                  value={jsCode}
+                  onChange={setJsCode}
+                  data-testid="input-javascript"
+                />
+              </div>
             )}
           </div>
         )}
