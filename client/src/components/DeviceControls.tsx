@@ -111,12 +111,6 @@ export default function DeviceControls({
         </Select>
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-1 border border-border rounded-md bg-background text-xs font-mono">
-        <span className="text-muted-foreground">
-          {isRotated ? currentHeight : currentWidth} × {isRotated ? currentWidth : currentHeight}
-        </span>
-      </div>
-
       <Button
         size="sm"
         variant="outline"
