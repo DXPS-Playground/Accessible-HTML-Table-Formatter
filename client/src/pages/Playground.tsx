@@ -326,36 +326,41 @@ export default function Playground() {
           </div>
 
           {/* Previews */}
-          <div className={`flex-1 gap-4 p-4 overflow-hidden ${
-            showNormalPreview && showResponsivePreview ? 'grid grid-cols-2' : 
-            showNormalPreview || showResponsivePreview ? 'flex' : 
-            'hidden'
-          }`}>
-            {showNormalPreview && (
-              <PreviewFrame
-                title="Normal Preview"
-                html={normalPreview.html}
-                css={normalPreview.css}
-                js={normalPreview.js}
-                showDot={true}
-                dotColor="blue"
-                data-testid="preview-normal"
-              />
-            )}
-            {showResponsivePreview && (
-              <PreviewFrame
-                title="Responsive Alternative (≤600px)"
-                html={responsivePreview.html}
-                css={responsivePreview.css}
-                js={responsivePreview.js}
-                maxWidth="600px"
-                showDot={true}
-                dotColor="orange"
-                data-testid="preview-responsive"
-              />
-            )}
-          </div>
-          {!showNormalPreview && !showResponsivePreview && (
+          {(showNormalPreview || showResponsivePreview) ? (
+            <div className="flex-1 p-4 overflow-auto">
+              <div className={`h-full gap-4 ${
+                showNormalPreview && showResponsivePreview ? 'grid grid-cols-2' : 'flex'
+              }`}>
+                {showNormalPreview && (
+                  <div className="w-full">
+                    <PreviewFrame
+                      title="Normal Preview"
+                      html={normalPreview.html}
+                      css={normalPreview.css}
+                      js={normalPreview.js}
+                      showDot={true}
+                      dotColor="blue"
+                      data-testid="preview-normal"
+                    />
+                  </div>
+                )}
+                {showResponsivePreview && (
+                  <div className="w-full">
+                    <PreviewFrame
+                      title="Responsive Alternative (≤600px)"
+                      html={responsivePreview.html}
+                      css={responsivePreview.css}
+                      js={responsivePreview.js}
+                      maxWidth="600px"
+                      showDot={true}
+                      dotColor="orange"
+                      data-testid="preview-responsive"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <p>Select at least one preview to display</p>
             </div>

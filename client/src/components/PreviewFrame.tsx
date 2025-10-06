@@ -86,8 +86,8 @@ export default function PreviewFrame({
             ref={iframeRef}
             data-testid={testId}
             title={title}
-            className="w-full h-full border-2 border-border rounded-lg bg-white"
-            style={{ minHeight: "400px" }}
+            className="w-full border-2 border-border rounded-lg bg-white"
+            style={{ height: "600px" }}
             sandbox="allow-scripts"
           />
         </div>
