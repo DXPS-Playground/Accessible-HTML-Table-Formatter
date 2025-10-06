@@ -205,86 +205,88 @@ export default function ConfigurationPanel({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-4">
-        <div className="flex gap-4 h-full">
-          {/* Mobile Card Layout - Left Side */}
-          <div className="flex-1 space-y-4">
-            <div className="border border-border rounded-lg p-4 bg-card space-y-4">
-              <h3 className="text-sm font-semibold text-center mb-4">
-                Mobile Card Layout
-              </h3>
+      <div className="flex-1 overflow-auto">
+        <div className="p-4">
+          <div className="flex gap-4">
+            {/* Mobile Card Layout - Left Side */}
+            <div className="flex-1 space-y-4">
+              <div className="border border-border rounded-lg p-4 bg-card space-y-4">
+                <h3 className="text-sm font-semibold text-center mb-4">
+                  Mobile Card Layout
+                </h3>
 
-              {/* Header Zone */}
-              {renderDropZone(
-                "header",
-                "Header",
-                "Primary information shown at the top (1-2 fields recommended)"
-              )}
+                {/* Header Zone */}
+                {renderDropZone(
+                  "header",
+                  "Header",
+                  "Primary information shown at the top (1-2 fields recommended)"
+                )}
 
-              {/* Primary Content Zone */}
-              {renderDropZone(
-                "primary",
-                "Primary Content",
-                "Main details displayed prominently"
-              )}
+                {/* Primary Content Zone */}
+                {renderDropZone(
+                  "primary",
+                  "Primary Content",
+                  "Main details displayed prominently"
+                )}
 
-              {/* Secondary Content Zone */}
-              {renderDropZone(
-                "secondary",
-                "Secondary Content",
-                "Additional information shown below primary content"
-              )}
+                {/* Secondary Content Zone */}
+                {renderDropZone(
+                  "secondary",
+                  "Secondary Content",
+                  "Additional information shown below primary content"
+                )}
 
-              {/* Footer Zone */}
-              {renderDropZone(
-                "footer",
-                "Footer",
-                "Metadata or less important information at the bottom"
-              )}
+                {/* Footer Zone */}
+                {renderDropZone(
+                  "footer",
+                  "Footer",
+                  "Metadata or less important information at the bottom"
+                )}
+              </div>
+            </div>
+
+            {/* Available Fields - Right Side */}
+            <div className="w-64 space-y-2 sticky top-0 self-start">
+              <Label className="text-sm font-semibold">Available Fields</Label>
+              <div className="flex flex-wrap gap-2 p-3 border border-border rounded-lg bg-background">
+                {unassignedFields.length === 0 ? (
+                  <p className="text-xs text-muted-foreground w-full text-center py-2">
+                    All fields assigned
+                  </p>
+                ) : (
+                  unassignedFields.map((field) =>
+                    renderFieldChip(field, "available")
+                  )
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Available Fields - Right Side */}
-          <div className="w-64 space-y-2 sticky top-0 self-start">
-            <Label className="text-sm font-semibold">Available Fields</Label>
-            <div className="flex flex-wrap gap-2 p-3 border border-border rounded-lg bg-background">
-              {unassignedFields.length === 0 ? (
-                <p className="text-xs text-muted-foreground w-full text-center py-2">
-                  All fields assigned
-                </p>
-              ) : (
-                unassignedFields.map((field) =>
-                  renderFieldChip(field, "available")
-                )
-              )}
+          {/* Actions */}
+          <div className="flex items-center justify-between pt-4 mt-4 border-t border-border">
+            <Button
+              variant="outline"
+              onClick={handleReset}
+              data-testid="button-reset-config"
+            >
+              Reset
+            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={onClose}
+                data-testid="button-close-config-2"
+              >
+                Close
+              </Button>
+              <Button
+                onClick={handleApply}
+                data-testid="button-apply-config"
+              >
+                Apply
+              </Button>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Actions */}
-      <div className="flex items-center justify-between p-4 border-t border-border">
-        <Button
-          variant="outline"
-          onClick={handleReset}
-          data-testid="button-reset-config"
-        >
-          Reset
-        </Button>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            data-testid="button-close-config-2"
-          >
-            Close
-          </Button>
-          <Button
-            onClick={handleApply}
-            data-testid="button-apply-config"
-          >
-            Apply
-          </Button>
         </div>
       </div>
     </>
