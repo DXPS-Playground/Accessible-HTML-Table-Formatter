@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Play, HelpCircle } from "lucide-react";
+import { Play, HelpCircle, ChevronUp, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CodeEditor from "@/components/CodeEditor";
 import PreviewFrame from "@/components/PreviewFrame";
@@ -93,6 +93,7 @@ export default function Playground() {
   const [liveMessageType, setLiveMessageType] = useState<"success" | "warning" | "error" | "info">("info");
   
   const [hints, setHints] = useState<string[]>([]);
+  const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
 
   useEffect(() => {
     handleRun();
@@ -216,29 +217,50 @@ export default function Playground() {
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Editors */}
-          <div className="h-80 grid grid-cols-3 gap-4 p-4 border-b border-border">
-            <CodeEditor
-              title="HTML"
-              language="html"
-              value={htmlCode}
-              onChange={setHtmlCode}
-              data-testid="input-html"
-            />
-            <CodeEditor
-              title="CSS"
-              language="css"
-              value={cssCode}
-              onChange={setCssCode}
-              data-testid="input-css"
-            />
-            <CodeEditor
-              title="JavaScript"
-              language="javascript"
-              value={jsCode}
-              onChange={setJsCode}
-              data-testid="input-javascript"
-            />
+          {/* Editors Section */}
+          <div className={`border-b border-border ${isEditorsCollapsed ? '' : 'h-80'}`}>
+            <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
+              <span className="text-sm font-medium text-foreground">Code Editors</span>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setIsEditorsCollapsed(!isEditorsCollapsed)}
+                data-testid="button-toggle-editors"
+                aria-label={isEditorsCollapsed ? "Expand editors" : "Collapse editors"}
+                aria-expanded={!isEditorsCollapsed}
+              >
+                {isEditorsCollapsed ? (
+                  <ChevronDown className="w-4 h-4" />
+                ) : (
+                  <ChevronUp className="w-4 h-4" />
+                )}
+              </Button>
+            </div>
+            {!isEditorsCollapsed && (
+              <div className="h-[calc(100%-2.5rem)] grid grid-cols-3 gap-4 p-4">
+                <CodeEditor
+                  title="HTML"
+                  language="html"
+                  value={htmlCode}
+                  onChange={setHtmlCode}
+                  data-testid="input-html"
+                />
+                <CodeEditor
+                  title="CSS"
+                  language="css"
+                  value={cssCode}
+                  onChange={setCssCode}
+                  data-testid="input-css"
+                />
+                <CodeEditor
+                  title="JavaScript"
+                  language="javascript"
+                  value={jsCode}
+                  onChange={setJsCode}
+                  data-testid="input-javascript"
+                />
+              </div>
+            )}
           </div>
 
           {/* Accessibility Hints */}
