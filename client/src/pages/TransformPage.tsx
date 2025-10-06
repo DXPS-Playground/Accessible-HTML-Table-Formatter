@@ -1,0 +1,433 @@
+import { useState, useEffect } from "react";
+import { Download, Copy, Check, Code2, Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PreviewFrame from "@/components/PreviewFrame";
+import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
+import DeviceControls, { devicePresets } from "@/components/DeviceControls";
+import LiveRegion from "@/components/LiveRegion";
+import { applyTransform } from "@/lib/tableTransforms";
+import { useToast } from "@/hooks/use-toast";
+
+const INITIAL_HTML = `<table>
+  <caption>Found Pets Intake List</caption>
+  <thead>
+    <tr>
+      <th scope="col">Animal ID</th>
+      <th scope="col">Breed</th>
+      <th scope="col">Gender</th>
+      <th scope="col">Admission Date</th>
+      <th scope="col">Location Found</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A123456</td>
+      <td>Chow Chow</td>
+      <td>Female</td>
+      <td><time datetime="2016-06-16">06/16/2016</time></td>
+      <td>123 Main Street, Austin TX 78701</td>
+    </tr>
+    <tr>
+      <td>A789012</td>
+      <td>Labrador Retriever</td>
+      <td>Male</td>
+      <td><time datetime="2016-06-18">06/18/2016</time></td>
+      <td>456 Oak Avenue, Austin TX 78702</td>
+    </tr>
+    <tr>
+      <td>A345678</td>
+      <td>Domestic Shorthair</td>
+      <td>Female</td>
+      <td><time datetime="2016-06-20">06/20/2016</time></td>
+      <td>789 Elm Street, Austin TX 78703</td>
+    </tr>
+  </tbody>
+</table>`;
+
+const INITIAL_CSS = `table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+caption {
+  font-weight: bold;
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  text-align: left;
+}
+
+th {
+  background: #f3f4f6;
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  border: 1px solid #d1d5db;
+}
+
+td {
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+}
+
+tr:nth-child(even) {
+  background: #f9fafb;
+}`;
+
+const INITIAL_JS = `// JavaScript for interactive features
+console.log('Preview loaded');`;
+
+export default function TransformPage() {
+  const { toast } = useToast();
+  const [htmlCode, setHtmlCode] = useState(INITIAL_HTML);
+  const [cssCode, setCssCode] = useState(INITIAL_CSS);
+  const [jsCode, setJsCode] = useState(INITIAL_JS);
+  
+  const [preview, setPreview] = useState({ html: "", css: "", js: "" });
+  
+  const [selectedPattern, setSelectedPattern] = useState<MobilePattern>("none");
+  const [isExportOpen, setIsExportOpen] = useState(false);
+  const [liveMessage, setLiveMessage] = useState("");
+  const [liveMessageType, setLiveMessageType] = useState<"success" | "warning" | "error" | "info">("info");
+  
+  const [copiedSection, setCopiedSection] = useState<string | null>(null);
+  
+  const [selectedDevice, setSelectedDevice] = useState("iPhone 12 Pro");
+  const [zoom, setZoom] = useState(100);
+  const [isRotated, setIsRotated] = useState(false);
+  
+  const [viewMode, setViewMode] = useState<"preview" | "source">("preview");
+  const [contentMode, setContentMode] = useState<"normal" | "transformed">("normal");
+
+  // Load from localStorage
+  useEffect(() => {
+    const savedHtml = localStorage.getItem("playground-html");
+    const savedCss = localStorage.getItem("playground-css");
+    const savedJs = localStorage.getItem("playground-js");
+    
+    if (savedHtml) setHtmlCode(savedHtml);
+    if (savedCss) setCssCode(savedCss);
+    if (savedJs) setJsCode(savedJs);
+  }, []);
+
+  // Initial preview setup
+  useEffect(() => {
+    setPreview({ html: htmlCode, css: cssCode, js: jsCode });
+  }, [htmlCode, cssCode, jsCode]);
+
+  const handleTransform = () => {
+    if (selectedPattern === "none") {
+      setPreview({ html: htmlCode, css: cssCode, js: jsCode });
+      setLiveMessage("Reset to original table view.");
+      setLiveMessageType("info");
+      return;
+    }
+
+    const result = applyTransform(htmlCode, cssCode, selectedPattern);
+    
+    if (result.tableCount === 0) {
+      setLiveMessage("No tables found in HTML. Add a <table> element to use transforms.");
+      setLiveMessageType("error");
+      return;
+    }
+
+    setPreview({
+      html: result.html,
+      css: result.css,
+      js: jsCode,
+    });
+
+    const patternNames: Record<MobilePattern, string> = {
+      "none": "No Transform",
+      "css-stacked": "CSS Stacked",
+      "card-list": "Card List",
+      "details-summary": "Details/Summary",
+      "accordion-rows": "Accordion Rows",
+      "horizontal-scroll": "Horizontal Scroll + Sticky",
+      "two-column-cards": "Two-Column Cards",
+      "gallery-facts": "Gallery + Facts",
+    };
+
+    setLiveMessage(
+      `Applied '${patternNames[selectedPattern]}' to ${result.tableCount} table${
+        result.tableCount > 1 ? "s" : ""
+      }. ${selectedPattern === "accordion-rows" ? "Use arrow keys to navigate accordion items." : "Press Tab to navigate the transformed content."}`
+    );
+    setLiveMessageType("success");
+  };
+
+  const handleCopy = async (content: string, section: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedSection(section);
+      setTimeout(() => setCopiedSection(null), 2000);
+      toast({
+        title: "Copied!",
+        description: `${section} code copied to clipboard.`,
+      });
+    } catch (err) {
+      toast({
+        title: "Copy failed",
+        description: "Unable to copy to clipboard.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const getDeviceDimensions = () => {
+    const device = devicePresets.find((d) => d.name === selectedDevice);
+    if (!device) return { width: 390, height: 844 };
+    return isRotated
+      ? { width: device.height, height: device.width }
+      : { width: device.width, height: device.height };
+  };
+
+  return (
+    <div className="h-full flex flex-col overflow-hidden">
+      {/* Controls */}
+      <div className="h-20 px-4 flex items-center gap-4 border-b border-border bg-muted/10">
+        <label className="text-sm font-medium text-foreground">
+          Mobile Pattern:
+        </label>
+        <PatternSelector
+          value={selectedPattern}
+          onChange={setSelectedPattern}
+          data-testid="select-pattern"
+        />
+        <Button
+          onClick={handleTransform}
+          variant="default"
+          data-testid="button-transform"
+        >
+          Transform
+        </Button>
+        <Button
+          onClick={() => setIsExportOpen(true)}
+          variant="secondary"
+          data-testid="button-export"
+          className="gap-2"
+        >
+          <Download className="w-4 h-4" />
+          Export Code
+        </Button>
+      </div>
+
+      {/* Device Controls */}
+      <DeviceControls
+        selectedDevice={selectedDevice}
+        onDeviceChange={setSelectedDevice}
+        zoom={zoom}
+        onZoomChange={setZoom}
+        isRotated={isRotated}
+        onRotateToggle={() => setIsRotated(!isRotated)}
+        currentWidth={getDeviceDimensions().width}
+        currentHeight={getDeviceDimensions().height}
+      />
+
+      {/* View Controls */}
+      <div className="h-14 px-4 flex items-center justify-between border-b border-border bg-muted/10">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 px-3 py-2 border border-border rounded-md bg-background">
+            <Label htmlFor="view-toggle" className="text-sm font-medium">
+              Normal
+            </Label>
+            <Switch
+              id="view-toggle"
+              checked={contentMode === "transformed"}
+              onCheckedChange={(checked) => setContentMode(checked ? "transformed" : "normal")}
+              data-testid="switch-view-mode"
+            />
+            <Label htmlFor="view-toggle" className="text-sm font-medium">
+              Transformed
+            </Label>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant={viewMode === "preview" ? "default" : "outline"}
+            onClick={() => setViewMode("preview")}
+            data-testid="button-view-preview"
+            className="gap-2"
+          >
+            <Eye className="w-4 h-4" />
+            Preview
+          </Button>
+          <Button
+            size="sm"
+            variant={viewMode === "source" ? "default" : "outline"}
+            onClick={() => setViewMode("source")}
+            data-testid="button-view-source"
+            className="gap-2"
+          >
+            <Code2 className="w-4 h-4" />
+            Source (HTML)
+          </Button>
+        </div>
+      </div>
+
+      {/* Preview */}
+      <div className="flex-1 overflow-hidden">
+        {viewMode === "preview" ? (
+          <PreviewFrame
+            title={`Device Preview - ${selectedDevice}`}
+            html={contentMode === "normal" ? htmlCode : preview.html}
+            css={contentMode === "normal" ? cssCode : preview.css}
+            js={contentMode === "normal" ? jsCode : preview.js}
+            width={getDeviceDimensions().width}
+            height={getDeviceDimensions().height}
+            zoom={zoom}
+            showDot={false}
+            data-testid="preview-device"
+          />
+        ) : (
+          <div className="h-full overflow-auto bg-card p-6">
+            <div className="max-w-4xl mx-auto">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopy(contentMode === "normal" ? htmlCode : preview.html, "HTML Source")}
+                  data-testid="button-copy-source"
+                  className="gap-2"
+                >
+                  {copiedSection === "HTML Source" ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="border rounded-lg bg-muted/20 p-4">
+                <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
+                  {contentMode === "normal" ? htmlCode : preview.html}
+                </pre>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Live Region */}
+      <LiveRegion message={liveMessage} type={liveMessageType} />
+
+      {/* Export Code Dialog */}
+      <Dialog open={isExportOpen} onOpenChange={setIsExportOpen}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col" data-testid="dialog-export">
+          <DialogHeader>
+            <DialogTitle>Export Transformed Code</DialogTitle>
+            <DialogDescription>
+              Copy the transformed HTML, CSS, and JavaScript code to use in your own website.
+              This includes all the responsive transformations applied to your table.
+            </DialogDescription>
+          </DialogHeader>
+          <Tabs defaultValue="html" className="flex-1 overflow-hidden flex flex-col">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="html" data-testid="tab-html">HTML</TabsTrigger>
+              <TabsTrigger value="css" data-testid="tab-css">CSS</TabsTrigger>
+              <TabsTrigger value="javascript" data-testid="tab-javascript">JavaScript</TabsTrigger>
+            </TabsList>
+            <TabsContent value="html" className="flex-1 overflow-hidden flex flex-col mt-4">
+              <div className="flex justify-between items-center mb-2">
+                <p className="text-sm text-muted-foreground">HTML with transformed structure</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopy(preview.html, "HTML")}
+                  data-testid="button-copy-html"
+                  className="gap-2"
+                >
+                  {copiedSection === "HTML" ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy HTML
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
+                <pre className="text-xs font-mono">{preview.html || htmlCode}</pre>
+              </div>
+            </TabsContent>
+            <TabsContent value="css" className="flex-1 overflow-hidden flex flex-col mt-4">
+              <div className="flex justify-between items-center mb-2">
+                <p className="text-sm text-muted-foreground">CSS with responsive media queries</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopy(preview.css, "CSS")}
+                  data-testid="button-copy-css"
+                  className="gap-2"
+                >
+                  {copiedSection === "CSS" ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy CSS
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
+                <pre className="text-xs font-mono">{preview.css || cssCode}</pre>
+              </div>
+            </TabsContent>
+            <TabsContent value="javascript" className="flex-1 overflow-hidden flex flex-col mt-4">
+              <div className="flex justify-between items-center mb-2">
+                <p className="text-sm text-muted-foreground">JavaScript for interactive features</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopy(preview.js, "JavaScript")}
+                  data-testid="button-copy-js"
+                  className="gap-2"
+                >
+                  {copiedSection === "JavaScript" ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy JavaScript
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
+                <pre className="text-xs font-mono">{preview.js || jsCode}</pre>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
