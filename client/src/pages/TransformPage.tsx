@@ -100,6 +100,7 @@ export default function TransformPage() {
   const [selectedPattern, setSelectedPattern] = useState<MobilePattern>("none");
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
+  const [isConfigExpanded, setIsConfigExpanded] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
   const [liveMessageType, setLiveMessageType] = useState<"success" | "warning" | "error" | "info">("info");
   
@@ -295,6 +296,15 @@ export default function TransformPage() {
     setIsConfigOpen(true);
   };
 
+  const handleExpandConfig = () => {
+    setIsConfigExpanded(true);
+  };
+
+  const handleCloseConfig = () => {
+    setIsConfigOpen(false);
+    setIsConfigExpanded(false);
+  };
+
   const handleMappingChange = (newMapping: FieldMapping) => {
     setFieldMapping(newMapping);
     toast({
@@ -442,18 +452,33 @@ export default function TransformPage() {
         </div>
 
         {/* Configuration Panel (Side Panel) */}
-        {isConfigOpen && (
+        {isConfigOpen && !isConfigExpanded && (
           <div className="w-96 border-l border-border overflow-hidden flex flex-col bg-background">
             <ConfigurationPanel
               isOpen={isConfigOpen}
-              onClose={() => setIsConfigOpen(false)}
+              onClose={handleCloseConfig}
               availableFields={parseTableHeaders(htmlCode)}
               currentMapping={fieldMapping}
               onMappingChange={handleMappingChange}
+              isExpanded={false}
+              onExpand={handleExpandConfig}
             />
           </div>
         )}
       </div>
+
+      {/* Configuration Panel (Expanded Modal) */}
+      {isConfigExpanded && (
+        <ConfigurationPanel
+          isOpen={isConfigExpanded}
+          onClose={handleCloseConfig}
+          availableFields={parseTableHeaders(htmlCode)}
+          currentMapping={fieldMapping}
+          onMappingChange={handleMappingChange}
+          isExpanded={true}
+        />
+      )}
+
 
       {/* Live Region */}
       <LiveRegion message={liveMessage} type={liveMessageType} />

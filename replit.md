@@ -37,6 +37,7 @@ Preferred communication style: Simple, everyday language.
 - **Configuration Panel for Custom Field Mappings**: 
   - New "Configure Layout" button on Transform page (enabled when a pattern is selected)
   - Side panel appears to the right of the device preview window and can be toggled on/off
+  - "Expand" button in side panel opens larger full-screen view for easier editing
   - Drag-and-drop interface to customize how table columns map to mobile card sections
   - Four configurable zones: Header, Primary Content, Secondary Content, Footer
   - Supports reordering fields within zones

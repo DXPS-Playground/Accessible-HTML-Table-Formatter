@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
-import { X, GripVertical } from "lucide-react";
+import { X, GripVertical, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { FieldMapping } from "@/lib/tableTransforms";
 
 interface ConfigurationPanelProps {
@@ -10,6 +17,8 @@ interface ConfigurationPanelProps {
   availableFields: string[];
   currentMapping: FieldMapping;
   onMappingChange: (mapping: FieldMapping) => void;
+  isExpanded?: boolean;
+  onExpand?: () => void;
 }
 
 type ZoneType = "header" | "primary" | "secondary" | "footer" | "available";
@@ -20,6 +29,8 @@ export default function ConfigurationPanel({
   availableFields,
   currentMapping,
   onMappingChange,
+  isExpanded = false,
+  onExpand,
 }: ConfigurationPanelProps) {
   const [mapping, setMapping] = useState<FieldMapping>(currentMapping);
   const [draggedField, setDraggedField] = useState<string | null>(null);
@@ -155,21 +166,35 @@ export default function ConfigurationPanel({
     </div>
   );
 
-  return (
-    <div className="h-full flex flex-col" data-testid="panel-configuration">
+  const panelContent = (
+    <>
       {/* Header */}
       <div className="p-4 border-b border-border">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-lg font-semibold">Configure Layout</h2>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={onClose}
-            data-testid="button-close-config"
-            className="h-8 w-8"
-          >
-            <X className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center gap-2">
+            {!isExpanded && onExpand && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onExpand}
+                data-testid="button-expand-config"
+                className="gap-1 h-8"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span className="text-xs">Expand</span>
+              </Button>
+            )}
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={onClose}
+              data-testid="button-close-config"
+              className="h-8 w-8"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
         <p className="text-sm text-muted-foreground">
           Drag and drop table columns into different sections of the mobile card layout.
@@ -256,6 +281,26 @@ export default function ConfigurationPanel({
           </Button>
         </div>
       </div>
+    </>
+  );
+
+  // Render as expanded modal
+  if (isExpanded) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden flex flex-col" data-testid="dialog-configuration">
+          <div className="flex-1 overflow-hidden flex flex-col">
+            {panelContent}
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  // Render as side panel
+  return (
+    <div className="h-full flex flex-col" data-testid="panel-configuration">
+      {panelContent}
     </div>
   );
 }
