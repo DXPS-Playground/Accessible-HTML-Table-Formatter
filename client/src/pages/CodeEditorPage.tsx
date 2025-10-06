@@ -394,7 +394,7 @@ export default function CodeEditorPage() {
       <div className="border-t border-border bg-muted/10">
         <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
           <span className="text-sm font-medium text-foreground">
-            Accessibility Issues
+            Accessibility Issues ({hints.length}): {hints.length > 0 ? `Missing ${getIssueSummary()}` : 'All fixed!'}
           </span>
           <div className="flex items-center gap-2">
             <Button
@@ -426,11 +426,6 @@ export default function CodeEditorPage() {
         </div>
         {isHintsExpanded && (
           <div className="max-h-96 overflow-y-auto px-4 py-2 space-y-2">
-            <div className="pb-2 border-b border-border mb-2">
-              <span className="text-sm font-medium text-foreground">
-                {hints.length} {hints.length === 1 ? 'issue' : 'issues'} found: {hints.length > 0 ? `Missing ${getIssueSummary()}` : 'All fixed!'}
-              </span>
-            </div>
             {hints.map((hint, index) => (
               <AccessibilityHint
                 key={hint.id}
