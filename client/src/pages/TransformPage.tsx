@@ -111,13 +111,38 @@ export default function TransformPage() {
 
   // Load from localStorage
   useEffect(() => {
-    const savedHtml = localStorage.getItem("playground-html");
-    const savedCss = localStorage.getItem("playground-css");
-    const savedJs = localStorage.getItem("playground-js");
-    
-    if (savedHtml) setHtmlCode(savedHtml);
-    if (savedCss) setCssCode(savedCss);
-    if (savedJs) setJsCode(savedJs);
+    const loadFromStorage = () => {
+      const savedHtml = localStorage.getItem("playground-html");
+      const savedCss = localStorage.getItem("playground-css");
+      const savedJs = localStorage.getItem("playground-js");
+      
+      if (savedHtml) setHtmlCode(savedHtml);
+      if (savedCss) setCssCode(savedCss);
+      if (savedJs) setJsCode(savedJs);
+    };
+
+    // Load initially
+    loadFromStorage();
+
+    // Listen for storage changes (when Run Code is clicked on CodeEditorPage)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "playground-html" || e.key === "playground-css" || e.key === "playground-js") {
+        loadFromStorage();
+      }
+    };
+
+    // Listen for custom event (for same-window updates)
+    const handlePlaygroundUpdate = () => {
+      loadFromStorage();
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("playground-update", handlePlaygroundUpdate);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("playground-update", handlePlaygroundUpdate);
+    };
   }, []);
 
   // Initial preview setup

@@ -214,6 +214,9 @@ export default function CodeEditorPage() {
     setPreviewHtml(htmlCode);
     setPreviewCss(cssCode);
     setPreviewJs(jsCode);
+    
+    // Dispatch event to notify TransformPage of the update
+    window.dispatchEvent(new Event("playground-update"));
   };
 
   const formatHTML = () => {
