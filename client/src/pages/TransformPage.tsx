@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Download, Copy, Check, Code2, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -108,6 +108,12 @@ export default function TransformPage() {
   const [viewMode, setViewMode] = useState<"preview" | "source">("preview");
   const [isDesktopView, setIsDesktopView] = useState(false);
 
+  // Keep track of the current pattern with a ref so event handlers always have the latest value
+  const selectedPatternRef = useRef(selectedPattern);
+  useEffect(() => {
+    selectedPatternRef.current = selectedPattern;
+  }, [selectedPattern]);
+
   // Load from localStorage
   useEffect(() => {
     const loadFromStorage = () => {
@@ -119,11 +125,14 @@ export default function TransformPage() {
       setCssCode(savedCss);
       setJsCode(savedJs);
       
+      // Get current pattern from ref to avoid stale closure
+      const currentPattern = selectedPatternRef.current;
+      
       // Immediately update preview with loaded code
-      if (!selectedPattern || selectedPattern === "none") {
+      if (!currentPattern || currentPattern === "none") {
         setPreview({ html: savedHtml, css: savedCss, js: savedJs });
       } else {
-        const result = applyTransform(savedHtml, savedCss, selectedPattern);
+        const result = applyTransform(savedHtml, savedCss, currentPattern);
         if (result.tableCount > 0) {
           setPreview({
             html: result.html,
@@ -158,7 +167,7 @@ export default function TransformPage() {
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("playground-update", handlePlaygroundUpdate);
     };
-  }, [selectedPattern]);
+  }, []);
 
   // Update preview when code changes
   useEffect(() => {
