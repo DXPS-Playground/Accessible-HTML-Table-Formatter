@@ -194,6 +194,18 @@ export default function TransformPage() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
+      {/* Device Controls */}
+      <DeviceControls
+        selectedDevice={selectedDevice}
+        onDeviceChange={setSelectedDevice}
+        zoom={zoom}
+        onZoomChange={setZoom}
+        isRotated={isRotated}
+        onRotateToggle={() => setIsRotated(!isRotated)}
+        currentWidth={getDeviceDimensions().width}
+        currentHeight={getDeviceDimensions().height}
+      />
+
       {/* Controls */}
       <div className="h-20 px-4 flex items-center gap-4 border-b border-border bg-muted/10">
         <label className="text-sm font-medium text-foreground">
@@ -221,18 +233,6 @@ export default function TransformPage() {
           Export Code
         </Button>
       </div>
-
-      {/* Device Controls */}
-      <DeviceControls
-        selectedDevice={selectedDevice}
-        onDeviceChange={setSelectedDevice}
-        zoom={zoom}
-        onZoomChange={setZoom}
-        isRotated={isRotated}
-        onRotateToggle={() => setIsRotated(!isRotated)}
-        currentWidth={getDeviceDimensions().width}
-        currentHeight={getDeviceDimensions().height}
-      />
 
       {/* View Controls */}
       <div className="h-14 px-4 flex items-center justify-between border-b border-border bg-muted/10">
