@@ -348,7 +348,7 @@ export default function CodeEditorPage() {
               variant="default"
               onClick={handleRun}
               data-testid="button-run-code"
-              className="h-8 gap-1.5"
+              className="h-8 gap-1.5 bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700 border-green-700 dark:border-green-700"
             >
               <Play className="w-3.5 h-3.5" />
               <span className="text-xs">Run Code</span>
