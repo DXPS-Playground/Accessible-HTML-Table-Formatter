@@ -116,9 +116,9 @@ export default function TransformPage() {
       const savedCss = localStorage.getItem("playground-css");
       const savedJs = localStorage.getItem("playground-js");
       
-      if (savedHtml) setHtmlCode(savedHtml);
-      if (savedCss) setCssCode(savedCss);
-      if (savedJs) setJsCode(savedJs);
+      if (savedHtml !== null) setHtmlCode(savedHtml);
+      if (savedCss !== null) setCssCode(savedCss);
+      if (savedJs !== null) setJsCode(savedJs);
     };
 
     // Load initially
