@@ -13,10 +13,12 @@ Preferred communication style: Simple, everyday language.
 **October 6, 2025:**
 - Updated code editor defaults: Only HTML editor is shown by default (CSS and JS unchecked)
 - Added Preview/Source (HTML) toggle: Users can now switch between viewing the rendered preview or the HTML source code
-- Added Normal/Transformed View toggles: Users can switch between viewing the original table or the transformed version
-  - Implemented as mutually exclusive checkboxes (only one can be selected at a time)
+- Added Normal/Transformed View toggle switch: Single toggle to switch between original and transformed views
+  - Implemented as a toggle switch (Normal on left, Transformed on right)
   - Normal View: Shows original HTML/CSS/JS code
   - Transformed View: Shows transformed output after applying a mobile pattern
+- Enhanced device selector dropdown: Added dimensions to each device option (e.g., "iPhone 12 Pro (390 × 844)")
+- Added live width display: Current preview width is shown at the top of the preview window and updates dynamically when device changes or rotates
 
 ## System Architecture
 
