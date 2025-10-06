@@ -132,20 +132,17 @@ export default function CodeEditorPage() {
       }
       
       const ths = table.querySelectorAll("th");
-      let hasScope = false;
-      ths.forEach((th) => {
-        if (th.hasAttribute("scope")) hasScope = true;
+      ths.forEach((th, thIndex) => {
+        if (!th.hasAttribute("scope")) {
+          const thText = th.textContent?.trim() || '';
+          newHints.push({
+            id: `table-${index}-th-${thIndex}-scope`,
+            message: `Table ${index + 1}, Header ${thIndex + 1}: Missing scope attribute on <th>`,
+            fix: 'Add scope="col" for column headers or scope="row" for row headers to help screen readers understand table structure.',
+            codeExample: `<th scope="col">${thText}</th>\n<!-- or -->\n<th scope="row">${thText}</th>`
+          });
+        }
       });
-      if (ths.length > 0 && !hasScope) {
-        const firstTh = ths[0];
-        const thText = firstTh.textContent?.trim() || '';
-        newHints.push({
-          id: `table-${index}-scope`,
-          message: `Table ${index + 1}: Missing scope attributes on <th> elements`,
-          fix: 'Add scope="col" for column headers or scope="row" for row headers to help screen readers understand table structure.',
-          codeExample: `<th scope="col">${thText}</th>\n<!-- or -->\n<th scope="row">${thText}</th>`
-        });
-      }
       
       const imgs = table.querySelectorAll("img");
       imgs.forEach((img, imgIndex) => {
