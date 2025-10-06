@@ -92,7 +92,7 @@ export default function CodeEditorPage() {
   const [showCssEditor, setShowCssEditor] = useState(false);
   const [showJsEditor, setShowJsEditor] = useState(false);
   const [isHintsExpanded, setIsHintsExpanded] = useState(true);
-  const [isPreviewCollapsed, setIsPreviewCollapsed] = useState(false);
+  const [showPreview, setShowPreview] = useState(true);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -328,6 +328,17 @@ export default function CodeEditorPage() {
                   JavaScript
                 </Label>
               </div>
+              <div className="flex items-center gap-1.5 ml-2 pl-2 border-l border-border">
+                <Checkbox
+                  id="show-preview"
+                  checked={showPreview}
+                  onCheckedChange={(checked) => setShowPreview(checked as boolean)}
+                  data-testid="checkbox-preview"
+                />
+                <Label htmlFor="show-preview" className="text-xs font-normal cursor-pointer">
+                  Preview
+                </Label>
+              </div>
             </div>
           </div>
           <Button
@@ -346,15 +357,10 @@ export default function CodeEditorPage() {
           </Button>
         </div>
         {!isEditorsCollapsed && (
-          <div className={`h-[calc(100%-2.5rem)] gap-4 p-4 ${
-            [showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 3
-              ? 'grid grid-cols-3'
-              : [showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 2
-              ? 'grid grid-cols-2'
-              : 'flex'
-          }`}>
+          <div className="h-[calc(100%-2.5rem)] gap-4 p-4 flex">
+            {/* HTML Editor and Preview Side by Side */}
             {showHtmlEditor && (
-              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'w-full h-full' : 'h-full'}>
+              <div className={showPreview ? 'w-1/2 h-full' : 'flex-1 h-full'}>
                 <CodeEditor
                   title="HTML"
                   language="html"
@@ -390,8 +396,23 @@ export default function CodeEditorPage() {
                 />
               </div>
             )}
+            
+            {/* Preview */}
+            {showPreview && (
+              <div className="w-1/2 h-full">
+                <PreviewFrame
+                  title="Preview"
+                  html={previewHtml}
+                  css={previewCss}
+                  js={previewJs}
+                  data-testid="preview-frame"
+                />
+              </div>
+            )}
+            
+            {/* CSS and JS Editors */}
             {showCssEditor && (
-              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'w-full h-full' : 'h-full'}>
+              <div className={showHtmlEditor || showPreview ? 'w-1/2 h-full' : 'flex-1 h-full'}>
                 <CodeEditor
                   title="CSS"
                   language="css"
@@ -402,7 +423,7 @@ export default function CodeEditorPage() {
               </div>
             )}
             {showJsEditor && (
-              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'w-full h-full' : 'h-full'}>
+              <div className={showHtmlEditor || showPreview || showCssEditor ? 'w-1/2 h-full' : 'flex-1 h-full'}>
                 <CodeEditor
                   title="JavaScript"
                   language="javascript"
@@ -412,38 +433,6 @@ export default function CodeEditorPage() {
                 />
               </div>
             )}
-          </div>
-        )}
-      </div>
-
-      {/* Preview Section */}
-      <div className={`border-b border-border ${isPreviewCollapsed ? '' : 'flex-1'}`}>
-        <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
-          <span className="text-sm font-medium text-foreground">Preview</span>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setIsPreviewCollapsed(!isPreviewCollapsed)}
-            data-testid="button-toggle-preview"
-            aria-label={isPreviewCollapsed ? "Expand preview" : "Collapse preview"}
-            aria-expanded={!isPreviewCollapsed}
-          >
-            {isPreviewCollapsed ? (
-              <ChevronDown className="w-4 h-4" />
-            ) : (
-              <ChevronUp className="w-4 h-4" />
-            )}
-          </Button>
-        </div>
-        {!isPreviewCollapsed && (
-          <div className="h-[calc(100%-2.5rem)] p-4">
-            <PreviewFrame
-              title="Output"
-              html={previewHtml}
-              css={previewCss}
-              js={previewJs}
-              data-testid="preview-frame"
-            />
           </div>
         )}
       </div>
