@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import CodeEditor from "@/components/CodeEditor";
-import AccessibilityHint from "@/components/AccessibilityHint";
+import AccessibilityHint, { AccessibilityIssue } from "@/components/AccessibilityHint";
 
 const INITIAL_HTML = `<table>
   <caption>Found Pets Intake List</caption>
@@ -80,7 +80,7 @@ export default function CodeEditorPage() {
   const [cssCode, setCssCode] = useState(INITIAL_CSS);
   const [jsCode, setJsCode] = useState(INITIAL_JS);
   
-  const [hints, setHints] = useState<string[]>([]);
+  const [hints, setHints] = useState<AccessibilityIssue[]>([]);
   const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
   const [showHtmlEditor, setShowHtmlEditor] = useState(true);
   const [showCssEditor, setShowCssEditor] = useState(false);
@@ -113,16 +113,20 @@ export default function CodeEditorPage() {
   }, [jsCode]);
 
   const checkAccessibility = (html: string) => {
-    const newHints: string[] = [];
-    const issueTypes = new Set<string>();
+    const newHints: AccessibilityIssue[] = [];
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
     
     const tables = doc.querySelectorAll("table");
     tables.forEach((table, index) => {
       if (!table.querySelector("caption")) {
-        newHints.push(`Table ${index + 1}: Missing <caption> element. Add a caption to describe the table purpose.`);
-        issueTypes.add("caption");
+        const firstRow = table.querySelector("tr");
+        const tableSnippet = firstRow ? firstRow.outerHTML.split('\n')[0].substring(0, 50) + '...' : '<table>';
+        newHints.push({
+          message: `Table ${index + 1}: Missing <caption> element`,
+          fix: "Add a <caption> element immediately after the opening <table> tag to describe the table's purpose for screen reader users.",
+          codeExample: `<table>\n  <caption>Your table description here</caption>\n  <thead>\n    <tr>\n      ...\n    </tr>\n  </thead>\n</table>`
+        });
       }
       
       const ths = table.querySelectorAll("th");
@@ -131,15 +135,24 @@ export default function CodeEditorPage() {
         if (th.hasAttribute("scope")) hasScope = true;
       });
       if (ths.length > 0 && !hasScope) {
-        newHints.push(`Table ${index + 1}: Missing scope attributes. Add scope="col" or scope="row" to <th> elements.`);
-        issueTypes.add("scope");
+        const firstTh = ths[0];
+        const thText = firstTh.textContent?.trim() || '';
+        newHints.push({
+          message: `Table ${index + 1}: Missing scope attributes on <th> elements`,
+          fix: 'Add scope="col" for column headers or scope="row" for row headers to help screen readers understand table structure.',
+          codeExample: `<th scope="col">${thText}</th>\n<!-- or -->\n<th scope="row">${thText}</th>`
+        });
       }
       
       const imgs = table.querySelectorAll("img");
       imgs.forEach((img, imgIndex) => {
         if (!img.hasAttribute("alt")) {
-          newHints.push(`Table ${index + 1}, Image ${imgIndex + 1}: Missing alt text. Add descriptive alt attribute.`);
-          issueTypes.add("alt");
+          const imgSrc = img.getAttribute("src") || '';
+          newHints.push({
+            message: `Table ${index + 1}, Image ${imgIndex + 1}: Missing alt attribute`,
+            fix: "Add an alt attribute to describe the image content for screen reader users. Use alt=\"\" for decorative images.",
+            codeExample: `<img src="${imgSrc}" alt="Description of the image">`
+          });
         }
       });
     });
@@ -150,9 +163,9 @@ export default function CodeEditorPage() {
   const getIssueSummary = () => {
     const issueTypes = new Set<string>();
     hints.forEach(hint => {
-      if (hint.includes("caption")) issueTypes.add("caption");
-      if (hint.includes("scope")) issueTypes.add("scope attributes");
-      if (hint.includes("alt")) issueTypes.add("alt text");
+      if (hint.message.includes("caption")) issueTypes.add("caption");
+      if (hint.message.includes("scope")) issueTypes.add("scope attributes");
+      if (hint.message.includes("alt")) issueTypes.add("alt text");
     });
     
     if (issueTypes.size === 0) return "";
@@ -293,11 +306,11 @@ export default function CodeEditorPage() {
             </Button>
           </div>
           {isHintsExpanded && (
-            <div className="px-4 py-2 space-y-2">
+            <div className="max-h-96 overflow-y-auto px-4 py-2 space-y-2">
               {hints.map((hint, index) => (
                 <AccessibilityHint
                   key={index}
-                  message={hint}
+                  issue={hint}
                   onClose={() => removeHint(index)}
                   data-testid={`hint-${index}`}
                 />

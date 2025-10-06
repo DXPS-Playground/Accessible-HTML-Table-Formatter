@@ -1,14 +1,20 @@
 import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface AccessibilityHintProps {
+export interface AccessibilityIssue {
   message: string;
+  fix: string;
+  codeExample: string;
+}
+
+interface AccessibilityHintProps {
+  issue: AccessibilityIssue;
   onClose?: () => void;
   "data-testid"?: string;
 }
 
 export default function AccessibilityHint({
-  message,
+  issue,
   onClose,
   "data-testid": testId,
 }: AccessibilityHintProps) {
@@ -19,7 +25,15 @@ export default function AccessibilityHint({
       role="alert"
     >
       <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
-      <p className="text-sm text-foreground flex-1">{message}</p>
+      <div className="flex-1 space-y-2">
+        <p className="text-sm text-foreground font-medium">{issue.message}</p>
+        <div className="text-sm text-muted-foreground">
+          <p className="mb-2"><span className="font-medium text-foreground">Fix:</span> {issue.fix}</p>
+          <div className="bg-card border border-border rounded-md p-3 font-mono text-xs overflow-x-auto">
+            <pre className="text-foreground">{issue.codeExample}</pre>
+          </div>
+        </div>
+      </div>
       {onClose && (
         <Button
           size="icon"
