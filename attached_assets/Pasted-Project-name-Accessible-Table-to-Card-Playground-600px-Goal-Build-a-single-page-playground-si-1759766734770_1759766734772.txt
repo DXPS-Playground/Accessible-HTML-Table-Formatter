@@ -1,0 +1,229 @@
+Project name: Accessible Table-to-Card Playground (≤600px)
+
+Goal
+
+Build a single-page playground, similar to JSFiddle, with three editors (HTML, CSS, JS) and two live previews:
+
+Normal Preview that renders the user’s code as written.
+
+Responsive Alternative Preview that shows the same code at a mobile breakpoint (max-width: 600px) and lets me apply different table → mobile patterns.
+
+The app must preserve or clearly signal table semantics and accessibility. It should help authors convert HTML tables into mobile-friendly layouts without breaking screen reader logic.
+
+Core features
+
+Editors
+
+Three plain text editors (no build tools): HTML, CSS, JavaScript.
+
+A Run button that rebuilds both previews from editor content.
+
+Two live previews
+
+Left: “Normal Preview” renders the exact user code.
+
+Right: “Responsive Alternative (≤600px)” renders the exact user code inside an iframe with a forced media environment at max-width: 600px.
+
+Alternative selector + Transform
+
+A dropdown to choose a mobile pattern, then Transform applies it only inside the Responsive preview.
+
+Support multiple tables on the page.
+
+Auto table labeling
+
+If <td> lacks data-label, auto-derive labels from the matching <th> text in <thead> and inject data-label for the responsive CSS-stacked pattern.
+
+Non-destructive
+
+Never modify the user’s source editors when transforming for the responsive preview.
+
+No frameworks
+
+Vanilla JS. Optional CodeMirror is fine, but default to <textarea>.
+
+Mobile alternatives to implement (selectable)
+
+CSS Stacked (keep table)
+
+Uses display: block rows and td::before { content: attr(data-label); } at ≤600px.
+
+Keeps the original <table>, <thead>, <tbody>, <th> semantics.
+
+Card List (DOM transform)
+
+Each <tr> becomes a <div role="group" class="card"> with key–value pairs.
+
+Include headings for card titles (e.g., Animal ID or Breed).
+
+Provide role="list" on the container and role="listitem" per card.
+
+Add aria-describedby to relate card title to its facts.
+
+Details/Summary
+
+Convert each row into <details class="row"> with <summary> showing the key identifier and thumbnail; body lists key–value items.
+
+Add keyboard focus styles and ensure toggling is operable with Enter/Space.
+
+Accordion Rows
+
+Similar to Details/Summary, but with buttons and ARIA:
+
+Each header has a <button aria-expanded="false" aria-controls="pN">.
+
+Panel uses role="region", id="pN", and aria-labelledby linking back to the button.
+
+Manage arrow-key navigation across triggers.
+
+Horizontal Scroll + Sticky
+
+Keep full table semantics. Apply overflow-x: auto and make the first column sticky.
+
+Provide a visible instruction for small screens: “Scroll horizontally to see all columns.”
+
+Two-Column Cards
+
+Each row turns into a responsive 2-column definition list inside a role="group".
+
+Use <dl> with pairs of <dt> from <th> text and <dd> from <td>.
+
+Gallery + Facts
+
+Prominent photo with essential facts (ID, Breed, Gender) as a short list.
+
+Remaining fields in a collapsible section. Include accessible toggle labeling.
+
+Accessibility requirements (WCAG 2.1 AA focus)
+
+Preserve table semantics by default
+
+Encourage authors to add:
+
+<caption> describing table purpose.
+
+<th scope="col"> for column headers; if row headers exist, <th scope="row">.
+
+Meaningful header text that maps to data-label.
+
+If you must transform to non-table markup, expose equivalent relationships:
+
+Cards: role="list" and role="listitem", programmatic labels (aria-label/aria-labelledby), relationships via aria-describedby.
+
+Accords/Details: correct use of aria-expanded, aria-controls, role="region", focus states, and keyboard support.
+
+Images
+
+Photos must include alt text. If decorative, allow alt="".
+
+If using figures, include <figcaption> only when it adds info not already voiced elsewhere.
+
+Color and contrast
+
+UI controls must meet 3:1 for active/inactive states and 4.5:1 for body text.
+
+Focus and keyboard
+
+All controls reachable by keyboard. Visible focus ring. No focus trapping.
+
+When transforming views, do not steal focus. If a transformation adds interactive controls, send a polite live region update (see below).
+
+Announcements
+
+Include a polite aria-live="polite" region. After Transform, announce the selected pattern and number of tables transformed.
+
+Reduced motion
+
+Respect prefers-reduced-motion: reduce. No essential information conveyed by animation alone.
+
+Error handling
+
+If no <table> is found, announce in the live region and show an inline hint.
+
+If headers cannot be mapped to cells, show a non-modal warning with guidance.
+
+Built-in guidance (help panel or tooltip)
+
+Show best practices for accessible tables:
+
+Include <caption> that explains the table.
+
+Use <thead>, <tbody>, <th scope="col"> and optionally <th scope="row">.
+
+Provide alt on images.
+
+Prefer keeping table semantics on mobile; only convert to cards when truly necessary.
+
+For dates, consider <time datetime="YYYY-MM-DD"> for machine readability.
+
+Use clear, non-abbreviated header names or add <abbr title=""> if needed.
+
+Special handling for the provided sample table
+
+Detect common issues and suggest fixes in the help panel:
+
+Add a <caption> such as “Found pets intake list.”
+
+Ensure all photos have meaningful alt like “Dog, Chow Chow, intake 06/16/2016.” If unsure, recommend alt="Found pet photo".
+
+Fix stray markup (e.g., Female/td> should be Female</td>).
+
+Consider wrapping admission date with <time datetime="2016-06-16">06/16/2016</time>.
+
+Long addresses may be truncated visually with CSS, but keep the full text in the DOM and accessible name.
+
+UI flow
+
+User pastes HTML, CSS, and JS.
+
+Click Run to load both iframes.
+
+Choose an Alternative and click Transform.
+
+The Responsive preview:
+
+Applies the breakpoint at max-width: 600px.
+
+If “CSS Stacked,” only injects mobile CSS to keep <table> semantics.
+
+If using DOM transforms, creates an alternate accessible structure while leaving the Normal preview unchanged.
+
+A live region announces: “Applied ‘Card List’ to 1 table. Press Tab to navigate cards.”
+
+Non-goals and guardrails
+
+Do not mutate the user’s source code automatically. All transforms happen inside the Responsive preview document.
+
+Do not remove table semantics unless a non-table pattern is explicitly chosen.
+
+No reliance on external servers. Everything runs client-side.
+
+Testing and acceptance criteria
+
+Multiple tables: At least two tables on the page are detected and transformed.
+
+Assistive tech: In Card/Accordion/Details patterns, screen readers can reach:
+
+The list of cards/rows with clear labeling.
+
+Toggle buttons with correct aria-expanded states.
+
+Content regions referenced by aria-controls/aria-labelledby.
+
+Keyboard: All toggles work with Enter and Space. Arrow-key navigation across accordion triggers.
+
+Announcements: The live region politely announces the chosen pattern and count of transformed tables.
+
+Contrast: Controls and text meet contrast ratios.
+
+Reduced motion: Animations disabled when the user prefers reduced motion.
+
+Stretch ideas (optional)
+
+Export the transformed mobile markup as a snippet.
+
+One-click “Accessibility Hints” that scans the user table for missing caption/scope/alt and shows a checklist.
+
+Small “diff” viewer for the Responsive transform.
+
+Basic image lazy-loading where appropriate without hiding content from AT.
