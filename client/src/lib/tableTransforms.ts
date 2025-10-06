@@ -42,8 +42,8 @@ export function applyTransform(
 
   switch (pattern) {
     case "css-stacked":
-      transformedCss = applyCSSStacked(css, tables);
-      transformedHtml = addDataLabels(doc, tables);
+      transformedCss = applyCSSStacked(css, tables, customMapping);
+      transformedHtml = addDataLabels(doc, tables, customMapping);
       break;
     case "card-list":
       transformedHtml = applyCardList(doc, tables, customMapping);
@@ -80,25 +80,50 @@ export function applyTransform(
   };
 }
 
-function addDataLabels(doc: Document, tables: NodeListOf<HTMLTableElement>): string {
+function addDataLabels(doc: Document, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
   tables.forEach((table) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
+    const caption = table.querySelector("caption");
+    const captionText = caption?.textContent?.trim() || "";
     
     rows.forEach((row) => {
       const cells = row.querySelectorAll("td");
-      cells.forEach((cell, index) => {
-        if (!cell.hasAttribute("data-label") && headers[index]) {
-          cell.setAttribute("data-label", headers[index]);
-        }
-      });
+      
+      // If custom mapping is provided, filter cells based on mapping
+      if (customMapping && (customMapping.header.length > 0 || customMapping.primary.length > 0 || customMapping.secondary.length > 0 || customMapping.footer.length > 0)) {
+        // Get all fields in order from custom mapping
+        const allMappedFields = [
+          ...customMapping.header,
+          ...customMapping.primary,
+          ...customMapping.secondary,
+          ...customMapping.footer
+        ];
+        
+        // Hide cells not in the mapping
+        cells.forEach((cell, index) => {
+          const headerName = headers[index];
+          if (!allMappedFields.includes(headerName)) {
+            cell.style.display = "none";
+          } else if (!cell.hasAttribute("data-label") && headerName) {
+            cell.setAttribute("data-label", headerName);
+          }
+        });
+      } else {
+        // Default behavior: add data-label to all cells
+        cells.forEach((cell, index) => {
+          if (!cell.hasAttribute("data-label") && headers[index]) {
+            cell.setAttribute("data-label", headers[index]);
+          }
+        });
+      }
     });
   });
   
   return doc.body.innerHTML;
 }
 
-function applyCSSStacked(css: string, tables: NodeListOf<HTMLTableElement>): string {
+function applyCSSStacked(css: string, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
   return css + `
 @media (max-width: 600px) {
   table, thead, tbody, th, td, tr {
