@@ -444,12 +444,16 @@ function getHorizontalScrollStyles(): string {
   
   .scroll-container {
     overflow-x: auto;
+    overflow-y: visible;
     border: 1px solid #ddd;
     border-radius: 4px;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
   }
   
   .sticky-table {
-    width: 100%;
+    width: max-content;
+    min-width: 100%;
     border-collapse: collapse;
   }
   
@@ -467,11 +471,13 @@ function getHorizontalScrollStyles(): string {
     font-weight: 600;
     padding: 0.75rem;
     border: 1px solid #ddd;
+    white-space: nowrap;
   }
   
   .sticky-table td {
     padding: 0.75rem;
     border: 1px solid #ddd;
+    white-space: nowrap;
   }
 }
 `;
