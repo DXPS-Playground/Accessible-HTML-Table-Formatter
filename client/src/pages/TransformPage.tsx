@@ -325,7 +325,7 @@ export default function TransformPage() {
       <Accordion type="single" collapsible defaultValue="settings" className="border-b border-border">
         <AccordionItem value="settings">
           <AccordionTrigger className="px-4 py-3 hover:no-underline">
-            <span className="text-sm font-medium">Transform Settings</span>
+            <span className="text-sm font-medium">Device and Mobile Pattern Settings</span>
           </AccordionTrigger>
           <AccordionContent>
             <div className="space-y-4">
