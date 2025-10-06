@@ -132,9 +132,13 @@ function applyCSSStacked(css: string, tables: NodeListOf<HTMLTableElement>): str
 }
 
 function applyCardList(doc: Document, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
-  tables.forEach((table) => {
+  tables.forEach((table, tableIndex) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
+    
+    // Add a class to the table for desktop display
+    table.classList.add("responsive-table");
+    table.setAttribute("data-mobile-pattern", "card-list");
     
     const container = doc.createElement("div");
     container.setAttribute("role", "list");
@@ -260,7 +264,8 @@ function applyCardList(doc: Document, tables: NodeListOf<HTMLTableElement>, cust
       container.appendChild(card);
     });
     
-    table.replaceWith(container);
+    // Insert the card container after the table instead of replacing it
+    table.parentNode?.insertBefore(container, table.nextSibling);
   });
   
   return doc.body.innerHTML;
@@ -268,7 +273,21 @@ function applyCardList(doc: Document, tables: NodeListOf<HTMLTableElement>, cust
 
 function getCardListStyles(): string {
   return `
+/* Hide card list on desktop, show table */
+.card-list-container {
+  display: none;
+}
+
+.responsive-table[data-mobile-pattern="card-list"] {
+  display: table;
+}
+
+/* Hide table on mobile, show card list */
 @media (max-width: 600px) {
+  .responsive-table[data-mobile-pattern="card-list"] {
+    display: none;
+  }
+  
   .card-list-container {
     display: flex;
     flex-direction: column;
@@ -347,6 +366,10 @@ function applyDetailsSummary(doc: Document, tables: NodeListOf<HTMLTableElement>
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
     
+    // Add a class to the table for desktop display
+    table.classList.add("responsive-table");
+    table.setAttribute("data-mobile-pattern", "details-summary");
+    
     const container = doc.createElement("div");
     container.className = "details-container";
     
@@ -373,7 +396,8 @@ function applyDetailsSummary(doc: Document, tables: NodeListOf<HTMLTableElement>
       container.appendChild(details);
     });
     
-    table.replaceWith(container);
+    // Insert the details container after the table instead of replacing it
+    table.parentNode?.insertBefore(container, table.nextSibling);
   });
   
   return doc.body.innerHTML;
@@ -381,7 +405,21 @@ function applyDetailsSummary(doc: Document, tables: NodeListOf<HTMLTableElement>
 
 function getDetailsSummaryStyles(): string {
   return `
+/* Hide details on desktop, show table */
+.details-container {
+  display: none;
+}
+
+.responsive-table[data-mobile-pattern="details-summary"] {
+  display: table;
+}
+
+/* Hide table on mobile, show details */
 @media (max-width: 600px) {
+  .responsive-table[data-mobile-pattern="details-summary"] {
+    display: none;
+  }
+  
   .details-container {
     display: flex;
     flex-direction: column;
@@ -425,6 +463,10 @@ function applyAccordionRows(doc: Document, tables: NodeListOf<HTMLTableElement>)
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
     
+    // Add a class to the table for desktop display
+    table.classList.add("responsive-table");
+    table.setAttribute("data-mobile-pattern", "accordion-rows");
+    
     const container = doc.createElement("div");
     container.className = "accordion-container";
     container.setAttribute("role", "region");
@@ -461,7 +503,8 @@ function applyAccordionRows(doc: Document, tables: NodeListOf<HTMLTableElement>)
       container.appendChild(item);
     });
     
-    table.replaceWith(container);
+    // Insert the accordion container after the table instead of replacing it
+    table.parentNode?.insertBefore(container, table.nextSibling);
   });
   
   const script = doc.createElement("script");
@@ -482,7 +525,21 @@ function applyAccordionRows(doc: Document, tables: NodeListOf<HTMLTableElement>)
 
 function getAccordionStyles(): string {
   return `
+/* Hide accordion on desktop, show table */
+.accordion-container {
+  display: none;
+}
+
+.responsive-table[data-mobile-pattern="accordion-rows"] {
+  display: table;
+}
+
+/* Hide table on mobile, show accordion */
 @media (max-width: 600px) {
+  .responsive-table[data-mobile-pattern="accordion-rows"] {
+    display: none;
+  }
+  
   .accordion-container {
     display: flex;
     flex-direction: column;
@@ -628,6 +685,10 @@ function applyTwoColumnCards(doc: Document, tables: NodeListOf<HTMLTableElement>
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
     
+    // Add a class to the table for desktop display
+    table.classList.add("responsive-table");
+    table.setAttribute("data-mobile-pattern", "two-column-cards");
+    
     const container = doc.createElement("div");
     container.className = "two-col-container";
     
@@ -654,7 +715,8 @@ function applyTwoColumnCards(doc: Document, tables: NodeListOf<HTMLTableElement>
       container.appendChild(card);
     });
     
-    table.replaceWith(container);
+    // Insert the two-column cards container after the table instead of replacing it
+    table.parentNode?.insertBefore(container, table.nextSibling);
   });
   
   return doc.body.innerHTML;
@@ -662,7 +724,21 @@ function applyTwoColumnCards(doc: Document, tables: NodeListOf<HTMLTableElement>
 
 function getTwoColumnCardsStyles(): string {
   return `
+/* Hide two-column cards on desktop, show table */
+.two-col-container {
+  display: none;
+}
+
+.responsive-table[data-mobile-pattern="two-column-cards"] {
+  display: table;
+}
+
+/* Hide table on mobile, show two-column cards */
 @media (max-width: 600px) {
+  .responsive-table[data-mobile-pattern="two-column-cards"] {
+    display: none;
+  }
+  
   .two-col-container {
     display: flex;
     flex-direction: column;
@@ -701,6 +777,10 @@ function applyGalleryFacts(doc: Document, tables: NodeListOf<HTMLTableElement>):
   tables.forEach((table) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
+    
+    // Add a class to the table for desktop display
+    table.classList.add("responsive-table");
+    table.setAttribute("data-mobile-pattern", "gallery-facts");
     
     const container = doc.createElement("div");
     container.className = "gallery-container";
@@ -750,7 +830,8 @@ function applyGalleryFacts(doc: Document, tables: NodeListOf<HTMLTableElement>):
       container.appendChild(card);
     });
     
-    table.replaceWith(container);
+    // Insert the gallery container after the table instead of replacing it
+    table.parentNode?.insertBefore(container, table.nextSibling);
   });
   
   return doc.body.innerHTML;
@@ -758,7 +839,21 @@ function applyGalleryFacts(doc: Document, tables: NodeListOf<HTMLTableElement>):
 
 function getGalleryFactsStyles(): string {
   return `
+/* Hide gallery on desktop, show table */
+.gallery-container {
+  display: none;
+}
+
+.responsive-table[data-mobile-pattern="gallery-facts"] {
+  display: table;
+}
+
+/* Hide table on mobile, show gallery */
 @media (max-width: 600px) {
+  .responsive-table[data-mobile-pattern="gallery-facts"] {
+    display: none;
+  }
+  
   .gallery-container {
     display: flex;
     flex-direction: column;
