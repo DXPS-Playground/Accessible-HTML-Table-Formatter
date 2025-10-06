@@ -2,13 +2,6 @@ import { useState, useEffect } from "react";
 import { X, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import type { FieldMapping } from "@/lib/tableTransforms";
 
 interface ConfigurationPanelProps {
@@ -163,95 +156,106 @@ export default function ConfigurationPanel({
   );
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[85vh] overflow-hidden flex flex-col" data-testid="dialog-configuration">
-        <DialogHeader>
-          <DialogTitle>Configure Mobile Card Layout</DialogTitle>
-          <DialogDescription>
-            Drag and drop table columns into different sections of the mobile card layout.
-            Reorder fields by dragging them within each section.
-          </DialogDescription>
-        </DialogHeader>
+    <div className="h-full flex flex-col" data-testid="panel-configuration">
+      {/* Header */}
+      <div className="p-4 border-b border-border">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-lg font-semibold">Configure Layout</h2>
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={onClose}
+            data-testid="button-close-config"
+            className="h-8 w-8"
+          >
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Drag and drop table columns into different sections of the mobile card layout.
+          Reorder fields by dragging them within each section.
+        </p>
+      </div>
 
-        <div className="flex-1 overflow-auto space-y-6 py-4">
-          {/* Available Fields */}
-          <div className="space-y-2">
-            <Label className="text-sm font-semibold">Available Fields</Label>
-            <div className="flex flex-wrap gap-2 p-3 border border-border rounded-lg bg-background">
-              {unassignedFields.length === 0 ? (
-                <p className="text-xs text-muted-foreground w-full text-center py-2">
-                  All fields assigned
-                </p>
-              ) : (
-                unassignedFields.map((field) =>
-                  renderFieldChip(field, "available")
-                )
-              )}
-            </div>
-          </div>
-
-          {/* Mobile Card Preview */}
-          <div className="border border-border rounded-lg p-4 bg-card space-y-4">
-            <h3 className="text-sm font-semibold text-center mb-4">
-              Mobile Card Layout
-            </h3>
-
-            {/* Header Zone */}
-            {renderDropZone(
-              "header",
-              "Header",
-              "Primary information shown at the top (1-2 fields recommended)"
-            )}
-
-            {/* Primary Content Zone */}
-            {renderDropZone(
-              "primary",
-              "Primary Content",
-              "Main details displayed prominently"
-            )}
-
-            {/* Secondary Content Zone */}
-            {renderDropZone(
-              "secondary",
-              "Secondary Content",
-              "Additional information shown below primary content"
-            )}
-
-            {/* Footer Zone */}
-            {renderDropZone(
-              "footer",
-              "Footer",
-              "Metadata or less important information at the bottom"
+      {/* Content */}
+      <div className="flex-1 overflow-auto space-y-6 p-4">
+        {/* Available Fields */}
+        <div className="space-y-2">
+          <Label className="text-sm font-semibold">Available Fields</Label>
+          <div className="flex flex-wrap gap-2 p-3 border border-border rounded-lg bg-background">
+            {unassignedFields.length === 0 ? (
+              <p className="text-xs text-muted-foreground w-full text-center py-2">
+                All fields assigned
+              </p>
+            ) : (
+              unassignedFields.map((field) =>
+                renderFieldChip(field, "available")
+              )
             )}
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center justify-between pt-4 border-t">
+        {/* Mobile Card Preview */}
+        <div className="border border-border rounded-lg p-4 bg-card space-y-4">
+          <h3 className="text-sm font-semibold text-center mb-4">
+            Mobile Card Layout
+          </h3>
+
+          {/* Header Zone */}
+          {renderDropZone(
+            "header",
+            "Header",
+            "Primary information shown at the top (1-2 fields recommended)"
+          )}
+
+          {/* Primary Content Zone */}
+          {renderDropZone(
+            "primary",
+            "Primary Content",
+            "Main details displayed prominently"
+          )}
+
+          {/* Secondary Content Zone */}
+          {renderDropZone(
+            "secondary",
+            "Secondary Content",
+            "Additional information shown below primary content"
+          )}
+
+          {/* Footer Zone */}
+          {renderDropZone(
+            "footer",
+            "Footer",
+            "Metadata or less important information at the bottom"
+          )}
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="flex items-center justify-between p-4 border-t border-border">
+        <Button
+          variant="outline"
+          onClick={handleReset}
+          data-testid="button-reset-config"
+        >
+          Reset
+        </Button>
+        <div className="flex gap-2">
           <Button
             variant="outline"
-            onClick={handleReset}
-            data-testid="button-reset-config"
+            onClick={onClose}
+            data-testid="button-close-config-2"
           >
-            Reset
+            Close
           </Button>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={onClose}
-              data-testid="button-cancel-config"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleApply}
-              data-testid="button-apply-config"
-            >
-              Apply Configuration
-            </Button>
-          </div>
+          <Button
+            onClick={handleApply}
+            data-testid="button-apply-config"
+          >
+            Apply
+          </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }

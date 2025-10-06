@@ -391,50 +391,66 @@ export default function TransformPage() {
         </div>
       </div>
 
-      {/* Preview */}
-      <div className="flex-1 overflow-hidden">
-        {viewMode === "preview" ? (
-          <PreviewFrame
-            title={isDesktopView ? "Desktop Preview" : `Device Preview - ${selectedDevice}`}
-            html={preview.html}
-            css={preview.css}
-            js={preview.js}
-            width={getDeviceWidth()}
-            zoom={zoom}
-            showDot={false}
-            data-testid="preview-device"
-          />
-        ) : (
-          <div className="h-full overflow-auto bg-card p-6">
-            <div className="max-w-4xl mx-auto">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleCopy(preview.html, "HTML Source")}
-                  data-testid="button-copy-source"
-                  className="gap-2"
-                >
-                  {copiedSection === "HTML Source" ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      Copy
-                    </>
-                  )}
-                </Button>
-              </div>
-              <div className="border rounded-lg bg-muted/20 p-4">
-                <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
-                  {preview.html}
-                </pre>
+      {/* Preview and Configuration Panel */}
+      <div className="flex-1 overflow-hidden flex">
+        {/* Preview Section */}
+        <div className={`${isConfigOpen ? 'flex-1' : 'w-full'} overflow-hidden transition-all`}>
+          {viewMode === "preview" ? (
+            <PreviewFrame
+              title={isDesktopView ? "Desktop Preview" : `Device Preview - ${selectedDevice}`}
+              html={preview.html}
+              css={preview.css}
+              js={preview.js}
+              width={getDeviceWidth()}
+              zoom={zoom}
+              showDot={false}
+              data-testid="preview-device"
+            />
+          ) : (
+            <div className="h-full overflow-auto bg-card p-6">
+              <div className="max-w-4xl mx-auto">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopy(preview.html, "HTML Source")}
+                    data-testid="button-copy-source"
+                    className="gap-2"
+                  >
+                    {copiedSection === "HTML Source" ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        Copy
+                      </>
+                    )}
+                  </Button>
+                </div>
+                <div className="border rounded-lg bg-muted/20 p-4">
+                  <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
+                    {preview.html}
+                  </pre>
+                </div>
               </div>
             </div>
+          )}
+        </div>
+
+        {/* Configuration Panel (Side Panel) */}
+        {isConfigOpen && (
+          <div className="w-96 border-l border-border overflow-hidden flex flex-col bg-background">
+            <ConfigurationPanel
+              isOpen={isConfigOpen}
+              onClose={() => setIsConfigOpen(false)}
+              availableFields={parseTableHeaders(htmlCode)}
+              currentMapping={fieldMapping}
+              onMappingChange={handleMappingChange}
+            />
           </div>
         )}
       </div>
@@ -542,15 +558,6 @@ export default function TransformPage() {
           </Tabs>
         </DialogContent>
       </Dialog>
-
-      {/* Configuration Panel */}
-      <ConfigurationPanel
-        isOpen={isConfigOpen}
-        onClose={() => setIsConfigOpen(false)}
-        availableFields={parseTableHeaders(htmlCode)}
-        currentMapping={fieldMapping}
-        onMappingChange={handleMappingChange}
-      />
     </div>
   );
 }
