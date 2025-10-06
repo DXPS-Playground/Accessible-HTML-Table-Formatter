@@ -137,6 +137,14 @@ function addDataLabels(doc: Document, tables: NodeListOf<HTMLTableElement>, cust
 }
 
 function applyCSSStacked(css: string, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
+  // Check if Caption is included in custom mapping
+  const showCaption = customMapping && (
+    customMapping.header.includes("Caption") ||
+    customMapping.primary.includes("Caption") ||
+    customMapping.secondary.includes("Caption") ||
+    customMapping.footer.includes("Caption")
+  );
+  
   return css + `
 @media (max-width: 600px) {
   table, thead, tbody, th, td, tr {
@@ -148,6 +156,8 @@ function applyCSSStacked(css: string, tables: NodeListOf<HTMLTableElement>, cust
     top: -9999px;
     left: -9999px;
   }
+  
+  ${!showCaption ? `caption { display: none; }` : ''}
   
   tr {
     margin-bottom: 1rem;
@@ -757,6 +767,18 @@ function applyHorizontalScroll(doc: Document, tables: NodeListOf<HTMLTableElemen
     
     table.className = (table.className || "") + " sticky-table";
     
+    // Check if Caption should be shown based on custom mapping
+    const showCaption = customMapping && (
+      customMapping.header.includes("Caption") ||
+      customMapping.primary.includes("Caption") ||
+      customMapping.secondary.includes("Caption") ||
+      customMapping.footer.includes("Caption")
+    );
+    
+    if (!showCaption) {
+      table.classList.add("hide-caption");
+    }
+    
     wrapper.appendChild(instruction);
     scrollContainer.appendChild(table.cloneNode(true));
     wrapper.appendChild(scrollContainer);
@@ -770,6 +792,9 @@ function applyHorizontalScroll(doc: Document, tables: NodeListOf<HTMLTableElemen
 function getHorizontalScrollStyles(): string {
   return `
 @media (max-width: 600px) {
+  .sticky-table.hide-caption caption {
+    display: none;
+  }
   .scroll-wrapper {
     margin-bottom: 1rem;
   }

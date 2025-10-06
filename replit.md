@@ -55,15 +55,16 @@ Preferred communication style: Simple, everyday language.
 - **Universal Configure Layout Support**:
   - Configure Layout button now enabled for all mobile transformation patterns (not just Card List)
   - Caption field included in configuration options (appears when table has a `<caption>` element)
+  - Caption is hidden by default in mobile patterns and only displays when explicitly added to custom field mapping
   - All patterns support custom field mapping:
-    - CSS Stacked: Filters visible fields based on mapping, hides unmapped fields. Caption displays naturally as table caption.
+    - CSS Stacked: Filters visible fields based on mapping, hides unmapped fields. Caption hidden by default, shown only when mapped.
     - Card List: Full custom mapping with header, primary, secondary, and footer zones. Caption can be placed in any zone.
     - Details/Summary: First field becomes summary, rest appear in collapsible content. Caption can be used as summary or content.
     - Accordion Rows: First field becomes accordion button, rest appear in panel. Caption can be used as button or panel content.
     - Two-Column Cards: Fields displayed in two-column grid layout. Caption can appear in any position.
-    - Horizontal Scroll: Custom mapping controls which columns appear in scrollable table. Caption displays naturally as table caption.
+    - Horizontal Scroll: Custom mapping controls which columns appear in scrollable table. Caption hidden by default, shown only when mapped.
     - Gallery + Facts: Custom mapping determines which fields display in card layout. Caption can appear in any card section.
-  - Caption is a virtual field representing the table's caption element, available for patterns that generate new DOM structures
+  - Caption is a virtual field representing the table's caption element, available for all patterns through custom field mapping
 
 ## System Architecture
 
