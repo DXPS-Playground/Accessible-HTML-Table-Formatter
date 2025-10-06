@@ -28,6 +28,11 @@ Preferred communication style: Simple, everyday language.
   - Transformed View: Shows transformed output after applying a mobile pattern
 - Enhanced device selector dropdown: Added dimensions to each device option (e.g., "iPhone 12 Pro (390 × 844)")
 - Added live width display: Current preview width is shown at the top of the preview window with "Width:" label and updates dynamically when device changes or rotates
+- **Accessibility panel enhancements**: 
+  - Panel now always visible at bottom of Code Editor page
+  - Shows green success message "No accessibility issues found" when all checks pass
+  - Fixed issues display smooth animation: turn green with checkmark icon (1s transition), then auto-remove after 3s
+  - Each issue has unique ID for accurate fix detection
 
 ## System Architecture
 
