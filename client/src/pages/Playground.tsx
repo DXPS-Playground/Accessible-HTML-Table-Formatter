@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CodeEditor from "@/components/CodeEditor";
 import PreviewFrame from "@/components/PreviewFrame";
 import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
+import DeviceControls, { devicePresets } from "@/components/DeviceControls";
 import HelpPanel from "@/components/HelpPanel";
 import LiveRegion from "@/components/LiveRegion";
 import AccessibilityHint from "@/components/AccessibilityHint";
@@ -96,8 +97,7 @@ export default function Playground() {
   const [cssCode, setCssCode] = useState(INITIAL_CSS);
   const [jsCode, setJsCode] = useState(INITIAL_JS);
   
-  const [normalPreview, setNormalPreview] = useState({ html: "", css: "", js: "" });
-  const [responsivePreview, setResponsivePreview] = useState({ html: "", css: "", js: "" });
+  const [preview, setPreview] = useState({ html: "", css: "", js: "" });
   
   const [selectedPattern, setSelectedPattern] = useState<MobilePattern>("none");
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -110,28 +110,29 @@ export default function Playground() {
   const [showHtmlEditor, setShowHtmlEditor] = useState(true);
   const [showCssEditor, setShowCssEditor] = useState(true);
   const [showJsEditor, setShowJsEditor] = useState(true);
-  const [showNormalPreview, setShowNormalPreview] = useState(true);
-  const [showResponsivePreview, setShowResponsivePreview] = useState(true);
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
+  
+  const [selectedDevice, setSelectedDevice] = useState("iPhone 12 Pro");
+  const [zoom, setZoom] = useState(100);
+  const [isRotated, setIsRotated] = useState(false);
 
   useEffect(() => {
     handleRun();
   }, []);
 
   const handleRun = () => {
-    setNormalPreview({ html: htmlCode, css: cssCode, js: jsCode });
-    setResponsivePreview({ html: htmlCode, css: cssCode, js: jsCode });
+    setPreview({ html: htmlCode, css: cssCode, js: jsCode });
     setSelectedPattern("none");
     
     checkAccessibility(htmlCode);
     
-    setLiveMessage("Previews updated. Ready to apply mobile transforms.");
+    setLiveMessage("Preview updated. Ready to apply mobile transforms.");
     setLiveMessageType("info");
   };
 
   const handleTransform = () => {
     if (selectedPattern === "none") {
-      setResponsivePreview({ html: htmlCode, css: cssCode, js: jsCode });
+      setPreview({ html: htmlCode, css: cssCode, js: jsCode });
       setLiveMessage("Reset to original table view.");
       setLiveMessageType("info");
       return;
@@ -145,7 +146,7 @@ export default function Playground() {
       return;
     }
 
-    setResponsivePreview({
+    setPreview({
       html: result.html,
       css: result.css,
       js: jsCode,
@@ -221,6 +222,14 @@ export default function Playground() {
         variant: "destructive",
       });
     }
+  };
+
+  const getDeviceDimensions = () => {
+    const device = devicePresets.find((d) => d.name === selectedDevice);
+    if (!device) return { width: 390, height: 844 };
+    return isRotated
+      ? { width: device.height, height: device.width }
+      : { width: device.width, height: device.height };
   };
 
   return (
@@ -390,73 +399,34 @@ export default function Playground() {
               <Download className="w-4 h-4" />
               Export Code
             </Button>
-            <div className="flex-1" />
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="show-normal"
-                  checked={showNormalPreview}
-                  onCheckedChange={(checked) => setShowNormalPreview(checked as boolean)}
-                  data-testid="checkbox-normal-preview"
-                />
-                <Label htmlFor="show-normal" className="text-sm font-normal cursor-pointer">
-                  Normal
-                </Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="show-responsive"
-                  checked={showResponsivePreview}
-                  onCheckedChange={(checked) => setShowResponsivePreview(checked as boolean)}
-                  data-testid="checkbox-responsive-preview"
-                />
-                <Label htmlFor="show-responsive" className="text-sm font-normal cursor-pointer">
-                  Responsive (≤600px)
-                </Label>
-              </div>
-            </div>
           </div>
 
-          {/* Previews */}
-          {(showNormalPreview || showResponsivePreview) ? (
-            <div className="flex-1 p-4 overflow-auto">
-              <div className={`h-full gap-4 ${
-                showNormalPreview && showResponsivePreview ? 'grid grid-cols-2' : 'flex'
-              }`}>
-                {showNormalPreview && (
-                  <div className="w-full">
-                    <PreviewFrame
-                      title="Normal Preview"
-                      html={normalPreview.html}
-                      css={normalPreview.css}
-                      js={normalPreview.js}
-                      showDot={true}
-                      dotColor="blue"
-                      data-testid="preview-normal"
-                    />
-                  </div>
-                )}
-                {showResponsivePreview && (
-                  <div className="w-full">
-                    <PreviewFrame
-                      title="Responsive Alternative (≤600px)"
-                      html={responsivePreview.html}
-                      css={responsivePreview.css}
-                      js={responsivePreview.js}
-                      maxWidth="600px"
-                      showDot={true}
-                      dotColor="orange"
-                      data-testid="preview-responsive"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="flex-1 flex items-center justify-center text-muted-foreground">
-              <p>Select at least one preview to display</p>
-            </div>
-          )}
+          {/* Device Controls */}
+          <DeviceControls
+            selectedDevice={selectedDevice}
+            onDeviceChange={setSelectedDevice}
+            zoom={zoom}
+            onZoomChange={setZoom}
+            isRotated={isRotated}
+            onRotateToggle={() => setIsRotated(!isRotated)}
+            currentWidth={getDeviceDimensions().width}
+            currentHeight={getDeviceDimensions().height}
+          />
+
+          {/* Preview */}
+          <div className="flex-1 overflow-hidden">
+            <PreviewFrame
+              title={`Device Preview - ${selectedDevice}`}
+              html={preview.html}
+              css={preview.css}
+              js={preview.js}
+              width={getDeviceDimensions().width}
+              height={getDeviceDimensions().height}
+              zoom={zoom}
+              showDot={false}
+              data-testid="preview-device"
+            />
+          </div>
 
           {/* Live Region */}
           <LiveRegion message={liveMessage} type={liveMessageType} />
@@ -488,7 +458,7 @@ export default function Playground() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(responsivePreview.html, "HTML")}
+                  onClick={() => handleCopy(preview.html, "HTML")}
                   data-testid="button-copy-html"
                   className="gap-2"
                 >
@@ -506,7 +476,7 @@ export default function Playground() {
                 </Button>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{responsivePreview.html || htmlCode}</pre>
+                <pre className="text-xs font-mono">{preview.html || htmlCode}</pre>
               </div>
             </TabsContent>
             <TabsContent value="css" className="flex-1 overflow-hidden flex flex-col mt-4">
@@ -515,7 +485,7 @@ export default function Playground() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(responsivePreview.css, "CSS")}
+                  onClick={() => handleCopy(preview.css, "CSS")}
                   data-testid="button-copy-css"
                   className="gap-2"
                 >
@@ -533,7 +503,7 @@ export default function Playground() {
                 </Button>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{responsivePreview.css || cssCode}</pre>
+                <pre className="text-xs font-mono">{preview.css || cssCode}</pre>
               </div>
             </TabsContent>
             <TabsContent value="javascript" className="flex-1 overflow-hidden flex flex-col mt-4">
@@ -542,7 +512,7 @@ export default function Playground() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(responsivePreview.js, "JavaScript")}
+                  onClick={() => handleCopy(preview.js, "JavaScript")}
                   data-testid="button-copy-js"
                   className="gap-2"
                 >
@@ -560,7 +530,7 @@ export default function Playground() {
                 </Button>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{responsivePreview.js || jsCode}</pre>
+                <pre className="text-xs font-mono">{preview.js || jsCode}</pre>
               </div>
             </TabsContent>
           </Tabs>

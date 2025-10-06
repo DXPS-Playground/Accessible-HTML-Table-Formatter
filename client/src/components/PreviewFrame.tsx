@@ -5,6 +5,9 @@ interface PreviewFrameProps {
   html: string;
   css: string;
   js: string;
+  width?: number;
+  height?: number;
+  zoom?: number;
   maxWidth?: string;
   showDot?: boolean;
   dotColor?: string;
@@ -16,6 +19,9 @@ export default function PreviewFrame({
   html,
   css,
   js,
+  width,
+  height,
+  zoom = 100,
   maxWidth,
   showDot = false,
   dotColor = "blue",
@@ -64,17 +70,21 @@ export default function PreviewFrame({
         )}
         <span className="text-sm font-medium text-muted-foreground">{title}</span>
       </div>
-      <div className="flex-1 overflow-auto bg-background p-4 flex justify-center">
+      <div className="flex-1 overflow-auto bg-background p-4 flex justify-center items-start">
         <div
-          className="w-full"
-          style={{ maxWidth: maxWidth || "100%" }}
+          style={{
+            width: width ? `${width}px` : maxWidth || "100%",
+            height: height ? `${height}px` : "600px",
+            transform: `scale(${zoom / 100})`,
+            transformOrigin: "top center",
+            transition: "transform 0.2s ease",
+          }}
         >
           <iframe
             data-testid={testId}
             title={title}
             srcDoc={srcDoc}
-            className="w-full border-2 border-border rounded-lg bg-white"
-            style={{ height: "600px" }}
+            className="w-full h-full border-2 border-border rounded-lg bg-white"
             sandbox="allow-scripts"
           />
         </div>
