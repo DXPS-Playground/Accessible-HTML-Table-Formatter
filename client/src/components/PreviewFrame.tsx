@@ -59,16 +59,23 @@ export default function PreviewFrame({
 
   return (
     <div className="flex flex-col h-full border border-border rounded-lg overflow-hidden bg-card">
-      <div className="h-10 px-4 flex items-center gap-2 border-b border-border bg-muted/20">
-        {showDot && (
-          <div
-            className={`w-2 h-2 rounded-full ${
-              dotColor === "blue" ? "bg-primary" : "bg-warning"
-            }`}
-            aria-hidden="true"
-          />
+      <div className="h-10 px-4 flex items-center justify-between border-b border-border bg-muted/20">
+        <div className="flex items-center gap-2">
+          {showDot && (
+            <div
+              className={`w-2 h-2 rounded-full ${
+                dotColor === "blue" ? "bg-primary" : "bg-warning"
+              }`}
+              aria-hidden="true"
+            />
+          )}
+          <span className="text-sm font-medium text-muted-foreground">{title}</span>
+        </div>
+        {width && (
+          <div className="px-2 py-0.5 text-xs font-mono text-muted-foreground border border-border rounded bg-background">
+            {width}px
+          </div>
         )}
-        <span className="text-sm font-medium text-muted-foreground">{title}</span>
       </div>
       <div className="flex-1 overflow-auto bg-background p-4 flex justify-center items-start">
         <div

@@ -3,6 +3,7 @@ import { Play, HelpCircle, ChevronUp, ChevronDown, Copy, Check, Download, Code2,
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -417,31 +418,21 @@ export default function Playground() {
           />
 
           {/* View Controls */}
-          <div className="h-12 px-4 flex items-center justify-between border-b border-border bg-muted/10">
+          <div className="h-14 px-4 flex items-center justify-between border-b border-border bg-muted/10">
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5">
-                  <Checkbox
-                    id="show-normal"
-                    checked={contentMode === "normal"}
-                    onCheckedChange={(checked) => setContentMode(checked ? "normal" : "transformed")}
-                    data-testid="checkbox-normal-view"
-                  />
-                  <Label htmlFor="show-normal" className="text-xs font-normal cursor-pointer">
-                    Normal View
-                  </Label>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Checkbox
-                    id="show-transformed"
-                    checked={contentMode === "transformed"}
-                    onCheckedChange={(checked) => setContentMode(checked ? "transformed" : "normal")}
-                    data-testid="checkbox-transformed-view"
-                  />
-                  <Label htmlFor="show-transformed" className="text-xs font-normal cursor-pointer">
-                    Transformed View
-                  </Label>
-                </div>
+              <div className="flex items-center gap-3 px-3 py-2 border border-border rounded-md bg-background">
+                <Label htmlFor="view-toggle" className="text-sm font-medium">
+                  Normal
+                </Label>
+                <Switch
+                  id="view-toggle"
+                  checked={contentMode === "transformed"}
+                  onCheckedChange={(checked) => setContentMode(checked ? "transformed" : "normal")}
+                  data-testid="switch-view-mode"
+                />
+                <Label htmlFor="view-toggle" className="text-sm font-medium">
+                  Transformed
+                </Label>
               </div>
             </div>
             <div className="flex items-center gap-2">

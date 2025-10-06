@@ -74,7 +74,7 @@ export default function DeviceControls({
               .filter((d) => d.category === "mobile")
               .map((device) => (
                 <SelectItem key={device.name} value={device.name}>
-                  {device.name}
+                  {device.name} ({device.width} × {device.height})
                 </SelectItem>
               ))}
             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
@@ -84,7 +84,7 @@ export default function DeviceControls({
               .filter((d) => d.category === "tablet")
               .map((device) => (
                 <SelectItem key={device.name} value={device.name}>
-                  {device.name}
+                  {device.name} ({device.width} × {device.height})
                 </SelectItem>
               ))}
             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
@@ -94,7 +94,7 @@ export default function DeviceControls({
               .filter((d) => d.category === "desktop")
               .map((device) => (
                 <SelectItem key={device.name} value={device.name}>
-                  {device.name}
+                  {device.name} ({device.width} × {device.height})
                 </SelectItem>
               ))}
             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
@@ -104,7 +104,7 @@ export default function DeviceControls({
               .filter((d) => d.category === "custom")
               .map((device) => (
                 <SelectItem key={device.name} value={device.name}>
-                  {device.name}
+                  {device.name} ({device.width} × {device.height})
                 </SelectItem>
               ))}
           </SelectContent>
