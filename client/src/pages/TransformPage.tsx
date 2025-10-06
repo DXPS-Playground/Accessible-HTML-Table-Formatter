@@ -151,14 +151,24 @@ export default function TransformPage() {
   }, [htmlCode, cssCode, jsCode]);
 
   const handleTransform = () => {
+    // Load the latest code from localStorage before transforming
+    const latestHtml = localStorage.getItem("playground-html") || htmlCode;
+    const latestCss = localStorage.getItem("playground-css") || cssCode;
+    const latestJs = localStorage.getItem("playground-js") || jsCode;
+    
+    // Update state if localStorage has newer values
+    if (latestHtml !== htmlCode) setHtmlCode(latestHtml);
+    if (latestCss !== cssCode) setCssCode(latestCss);
+    if (latestJs !== jsCode) setJsCode(latestJs);
+    
     if (selectedPattern === "none") {
-      setPreview({ html: htmlCode, css: cssCode, js: jsCode });
+      setPreview({ html: latestHtml, css: latestCss, js: latestJs });
       setLiveMessage("Reset to original table view.");
       setLiveMessageType("info");
       return;
     }
 
-    const result = applyTransform(htmlCode, cssCode, selectedPattern);
+    const result = applyTransform(latestHtml, latestCss, selectedPattern);
     
     if (result.tableCount === 0) {
       setLiveMessage("No tables found in HTML. Add a <table> element to use transforms.");
@@ -169,7 +179,7 @@ export default function TransformPage() {
     setPreview({
       html: result.html,
       css: result.css,
-      js: jsCode,
+      js: latestJs,
     });
 
     const patternNames: Record<MobilePattern, string> = {
