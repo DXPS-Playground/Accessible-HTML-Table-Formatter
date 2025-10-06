@@ -65,7 +65,7 @@ export default function PreviewFrame({
 
   return (
     <div className="flex flex-col h-full border border-border rounded-lg overflow-hidden bg-card">
-      <div className="h-10 px-4 flex items-center justify-between border-b border-border bg-muted/20">
+      <div className="h-12 px-4 flex items-center justify-between border-b border-border bg-muted/30">
         <div className="flex items-center gap-2">
           {showDot && (
             <div
