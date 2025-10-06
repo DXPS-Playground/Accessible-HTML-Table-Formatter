@@ -11,6 +11,15 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 
 **October 6, 2025:**
+- **Reorganized UI with menu-based navigation**: Split the application into two separate pages for better screen space utilization
+  - **Code Editor page** (`/`): Contains all code editors (HTML, CSS, JavaScript) with accessibility hints
+  - **Transform page** (`/transform`): Contains transform controls, device controls, and preview section
+  - Navigation menu in header with "Code Editor" and "Transform" buttons
+  - State persistence using localStorage ensures code is shared between pages
+- **Editor layout improvements**: When only one editor is selected, it now takes 100% width for maximum editing space
+  - 1 editor: Full width layout
+  - 2 editors: Side-by-side grid (2 columns)
+  - 3 editors: Three-column grid
 - Updated code editor defaults: Only HTML editor is shown by default (CSS and JS unchecked)
 - Added Preview/Source (HTML) toggle: Users can now switch between viewing the rendered preview or the HTML source code
 - Added Normal/Transformed View toggle switch: Single toggle to switch between original and transformed views
@@ -18,7 +27,7 @@ Preferred communication style: Simple, everyday language.
   - Normal View: Shows original HTML/CSS/JS code
   - Transformed View: Shows transformed output after applying a mobile pattern
 - Enhanced device selector dropdown: Added dimensions to each device option (e.g., "iPhone 12 Pro (390 × 844)")
-- Added live width display: Current preview width is shown at the top of the preview window and updates dynamically when device changes or rotates
+- Added live width display: Current preview width is shown at the top of the preview window with "Width:" label and updates dynamically when device changes or rotates
 
 ## System Architecture
 
