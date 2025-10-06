@@ -107,6 +107,9 @@ export default function Playground() {
   
   const [hints, setHints] = useState<string[]>([]);
   const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
+  const [showHtmlEditor, setShowHtmlEditor] = useState(true);
+  const [showCssEditor, setShowCssEditor] = useState(true);
+  const [showJsEditor, setShowJsEditor] = useState(true);
   const [showNormalPreview, setShowNormalPreview] = useState(true);
   const [showResponsivePreview, setShowResponsivePreview] = useState(true);
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
@@ -255,7 +258,44 @@ export default function Playground() {
           {/* Editors Section */}
           <div className={`border-b border-border ${isEditorsCollapsed ? '' : 'h-80'}`}>
             <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
-              <span className="text-sm font-medium text-foreground">Code Editors</span>
+              <div className="flex items-center gap-4">
+                <span className="text-sm font-medium text-foreground">Code Editors</span>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <Checkbox
+                      id="show-html"
+                      checked={showHtmlEditor}
+                      onCheckedChange={(checked) => setShowHtmlEditor(checked as boolean)}
+                      data-testid="checkbox-html-editor"
+                    />
+                    <Label htmlFor="show-html" className="text-xs font-normal cursor-pointer">
+                      HTML
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Checkbox
+                      id="show-css"
+                      checked={showCssEditor}
+                      onCheckedChange={(checked) => setShowCssEditor(checked as boolean)}
+                      data-testid="checkbox-css-editor"
+                    />
+                    <Label htmlFor="show-css" className="text-xs font-normal cursor-pointer">
+                      CSS
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Checkbox
+                      id="show-js"
+                      checked={showJsEditor}
+                      onCheckedChange={(checked) => setShowJsEditor(checked as boolean)}
+                      data-testid="checkbox-js-editor"
+                    />
+                    <Label htmlFor="show-js" className="text-xs font-normal cursor-pointer">
+                      JavaScript
+                    </Label>
+                  </div>
+                </div>
+              </div>
               <Button
                 size="icon"
                 variant="ghost"
@@ -272,28 +312,40 @@ export default function Playground() {
               </Button>
             </div>
             {!isEditorsCollapsed && (
-              <div className="h-[calc(100%-2.5rem)] grid grid-cols-3 gap-4 p-4">
-                <CodeEditor
-                  title="HTML"
-                  language="html"
-                  value={htmlCode}
-                  onChange={setHtmlCode}
-                  data-testid="input-html"
-                />
-                <CodeEditor
-                  title="CSS"
-                  language="css"
-                  value={cssCode}
-                  onChange={setCssCode}
-                  data-testid="input-css"
-                />
-                <CodeEditor
-                  title="JavaScript"
-                  language="javascript"
-                  value={jsCode}
-                  onChange={setJsCode}
-                  data-testid="input-javascript"
-                />
+              <div className={`h-[calc(100%-2.5rem)] gap-4 p-4 ${
+                [showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 3
+                  ? 'grid grid-cols-3'
+                  : [showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 2
+                  ? 'grid grid-cols-2'
+                  : 'flex'
+              }`}>
+                {showHtmlEditor && (
+                  <CodeEditor
+                    title="HTML"
+                    language="html"
+                    value={htmlCode}
+                    onChange={setHtmlCode}
+                    data-testid="input-html"
+                  />
+                )}
+                {showCssEditor && (
+                  <CodeEditor
+                    title="CSS"
+                    language="css"
+                    value={cssCode}
+                    onChange={setCssCode}
+                    data-testid="input-css"
+                  />
+                )}
+                {showJsEditor && (
+                  <CodeEditor
+                    title="JavaScript"
+                    language="javascript"
+                    value={jsCode}
+                    onChange={setJsCode}
+                    data-testid="input-javascript"
+                  />
+                )}
               </div>
             )}
           </div>
