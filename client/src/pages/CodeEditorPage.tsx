@@ -341,20 +341,33 @@ export default function CodeEditorPage() {
               </div>
             </div>
           </div>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setIsEditorsCollapsed(!isEditorsCollapsed)}
-            data-testid="button-toggle-editors"
-            aria-label={isEditorsCollapsed ? "Expand editors" : "Collapse editors"}
-            aria-expanded={!isEditorsCollapsed}
-          >
-            {isEditorsCollapsed ? (
-              <ChevronDown className="w-4 h-4" />
-            ) : (
-              <ChevronUp className="w-4 h-4" />
-            )}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="default"
+              onClick={handleRun}
+              data-testid="button-run-code"
+              className="h-8 gap-1.5"
+            >
+              <Play className="w-3.5 h-3.5" />
+              <span className="text-xs">Run Code</span>
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setIsEditorsCollapsed(!isEditorsCollapsed)}
+              data-testid="button-toggle-editors"
+              aria-label={isEditorsCollapsed ? "Expand editors" : "Collapse editors"}
+              aria-expanded={!isEditorsCollapsed}
+            >
+              {isEditorsCollapsed ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronUp className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
         </div>
         {!isEditorsCollapsed && (
           <div className="h-[calc(100%-2.5rem)] gap-4 p-4 flex">
@@ -368,30 +381,17 @@ export default function CodeEditorPage() {
                   onChange={setHtmlCode}
                   data-testid="input-html"
                   headerActions={
-                    <>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="default"
-                        onClick={handleRun}
-                        data-testid="button-run-code"
-                        className="h-8 gap-1.5"
-                      >
-                        <Play className="w-3.5 h-3.5" />
-                        <span className="text-xs">Run Code</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={formatHTML}
-                        data-testid="button-format-html"
-                        className="h-8 gap-1.5"
-                      >
-                        <Wand2 className="w-3.5 h-3.5" />
-                        <span className="text-xs">Format Code</span>
-                      </Button>
-                    </>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={formatHTML}
+                      data-testid="button-format-html"
+                      className="h-8 gap-1.5"
+                    >
+                      <Wand2 className="w-3.5 h-3.5" />
+                      <span className="text-xs">Format Code</span>
+                    </Button>
                   }
                 />
               </div>
