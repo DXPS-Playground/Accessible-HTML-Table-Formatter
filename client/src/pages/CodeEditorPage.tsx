@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { ChevronUp, ChevronDown, Check, Wand2, ScanEye } from "lucide-react";
+import { ChevronUp, ChevronDown, Check, Wand2, ScanEye, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import CodeEditor from "@/components/CodeEditor";
+import PreviewFrame from "@/components/PreviewFrame";
 import AccessibilityHint, { AccessibilityIssue } from "@/components/AccessibilityHint";
 
 const INITIAL_HTML = `<table>
@@ -80,6 +81,10 @@ export default function CodeEditorPage() {
   const [cssCode, setCssCode] = useState(INITIAL_CSS);
   const [jsCode, setJsCode] = useState(INITIAL_JS);
   
+  const [previewHtml, setPreviewHtml] = useState(INITIAL_HTML);
+  const [previewCss, setPreviewCss] = useState(INITIAL_CSS);
+  const [previewJs, setPreviewJs] = useState(INITIAL_JS);
+  
   const [hints, setHints] = useState<AccessibilityIssue[]>([]);
   const [fixedHints, setFixedHints] = useState<AccessibilityIssue[]>([]);
   const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
@@ -87,6 +92,7 @@ export default function CodeEditorPage() {
   const [showCssEditor, setShowCssEditor] = useState(false);
   const [showJsEditor, setShowJsEditor] = useState(false);
   const [isHintsExpanded, setIsHintsExpanded] = useState(true);
+  const [isPreviewCollapsed, setIsPreviewCollapsed] = useState(false);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -202,6 +208,12 @@ export default function CodeEditorPage() {
 
   const removeHint = (index: number) => {
     setHints((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleRun = () => {
+    setPreviewHtml(htmlCode);
+    setPreviewCss(cssCode);
+    setPreviewJs(jsCode);
   };
 
   const formatHTML = () => {
@@ -350,16 +362,28 @@ export default function CodeEditorPage() {
                   onChange={setHtmlCode}
                   data-testid="input-html"
                   headerActions={
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={formatHTML}
-                      data-testid="button-format-html"
-                      className="h-8 gap-1.5"
-                    >
-                      <Wand2 className="w-3.5 h-3.5" />
-                      <span className="text-xs">Format Code</span>
-                    </Button>
+                    <>
+                      <Button
+                        size="sm"
+                        variant="default"
+                        onClick={handleRun}
+                        data-testid="button-run-code"
+                        className="h-8 gap-1.5"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span className="text-xs">Run Code</span>
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={formatHTML}
+                        data-testid="button-format-html"
+                        className="h-8 gap-1.5"
+                      >
+                        <Wand2 className="w-3.5 h-3.5" />
+                        <span className="text-xs">Format Code</span>
+                      </Button>
+                    </>
                   }
                 />
               </div>
@@ -386,6 +410,38 @@ export default function CodeEditorPage() {
                 />
               </div>
             )}
+          </div>
+        )}
+      </div>
+
+      {/* Preview Section */}
+      <div className={`border-b border-border ${isPreviewCollapsed ? '' : 'flex-1'}`}>
+        <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
+          <span className="text-sm font-medium text-foreground">Preview</span>
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={() => setIsPreviewCollapsed(!isPreviewCollapsed)}
+            data-testid="button-toggle-preview"
+            aria-label={isPreviewCollapsed ? "Expand preview" : "Collapse preview"}
+            aria-expanded={!isPreviewCollapsed}
+          >
+            {isPreviewCollapsed ? (
+              <ChevronDown className="w-4 h-4" />
+            ) : (
+              <ChevronUp className="w-4 h-4" />
+            )}
+          </Button>
+        </div>
+        {!isPreviewCollapsed && (
+          <div className="h-[calc(100%-2.5rem)] p-4">
+            <PreviewFrame
+              title="Output"
+              html={previewHtml}
+              css={previewCss}
+              js={previewJs}
+              data-testid="preview-frame"
+            />
           </div>
         )}
       </div>
