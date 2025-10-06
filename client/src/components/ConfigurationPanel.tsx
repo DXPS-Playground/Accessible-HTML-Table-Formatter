@@ -185,15 +185,17 @@ export default function ConfigurationPanel({
                 <span className="text-xs">Expand</span>
               </Button>
             )}
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={onClose}
-              data-testid="button-close-config"
-              className="h-8 w-8"
-            >
-              <X className="w-4 h-4" />
-            </Button>
+            {!isExpanded && (
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={onClose}
+                data-testid="button-close-config"
+                className="h-8 w-8"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            )}
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
