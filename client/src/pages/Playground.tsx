@@ -116,8 +116,9 @@ export default function Playground() {
 
   const handleTransform = () => {
     if (selectedPattern === "none") {
-      setLiveMessage("Please select a mobile pattern first.");
-      setLiveMessageType("warning");
+      setResponsivePreview({ html: htmlCode, css: cssCode, js: jsCode });
+      setLiveMessage("Reset to original table view.");
+      setLiveMessageType("info");
       return;
     }
 
