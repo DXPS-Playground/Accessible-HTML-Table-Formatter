@@ -299,6 +299,18 @@ export default function TransformPage() {
       });
       return;
     }
+    
+    // Check if current pattern supports custom mapping
+    const supportsMapping = ["card-list"].includes(selectedPattern);
+    if (!supportsMapping) {
+      toast({
+        title: "Pattern doesn't support custom layout",
+        description: "Custom field mapping currently only works with the Card List pattern. Please select Card List first, then click Configure Layout.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setIsConfigOpen(true);
   };
 
@@ -314,8 +326,8 @@ export default function TransformPage() {
   const handleMappingChange = (newMapping: FieldMapping) => {
     setFieldMapping(newMapping);
     toast({
-      title: "Configuration saved",
-      description: "Field mapping has been updated. Click Transform to apply.",
+      title: "Configuration applied",
+      description: "Preview has been updated with the new field layout.",
     });
   };
 
