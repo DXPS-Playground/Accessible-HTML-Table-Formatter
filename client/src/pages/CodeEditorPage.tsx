@@ -81,6 +81,7 @@ export default function CodeEditorPage() {
   const [jsCode, setJsCode] = useState(INITIAL_JS);
   
   const [hints, setHints] = useState<AccessibilityIssue[]>([]);
+  const [fixedHints, setFixedHints] = useState<AccessibilityIssue[]>([]);
   const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
   const [showHtmlEditor, setShowHtmlEditor] = useState(true);
   const [showCssEditor, setShowCssEditor] = useState(false);
@@ -123,6 +124,7 @@ export default function CodeEditorPage() {
         const firstRow = table.querySelector("tr");
         const tableSnippet = firstRow ? firstRow.outerHTML.split('\n')[0].substring(0, 50) + '...' : '<table>';
         newHints.push({
+          id: `table-${index}-caption`,
           message: `Table ${index + 1}: Missing <caption> element`,
           fix: "Add a <caption> element immediately after the opening <table> tag to describe the table's purpose for screen reader users.",
           codeExample: `<table>\n  <caption>Your table description here</caption>\n  <thead>\n    <tr>\n      ...\n    </tr>\n  </thead>\n</table>`
@@ -138,6 +140,7 @@ export default function CodeEditorPage() {
         const firstTh = ths[0];
         const thText = firstTh.textContent?.trim() || '';
         newHints.push({
+          id: `table-${index}-scope`,
           message: `Table ${index + 1}: Missing scope attributes on <th> elements`,
           fix: 'Add scope="col" for column headers or scope="row" for row headers to help screen readers understand table structure.',
           codeExample: `<th scope="col">${thText}</th>\n<!-- or -->\n<th scope="row">${thText}</th>`
@@ -149,6 +152,7 @@ export default function CodeEditorPage() {
         if (!img.hasAttribute("alt")) {
           const imgSrc = img.getAttribute("src") || '';
           newHints.push({
+            id: `table-${index}-img-${imgIndex}-alt`,
             message: `Table ${index + 1}, Image ${imgIndex + 1}: Missing alt attribute`,
             fix: "Add an alt attribute to describe the image content for screen reader users. Use alt=\"\" for decorative images.",
             codeExample: `<img src="${imgSrc}" alt="Description of the image">`
@@ -157,12 +161,35 @@ export default function CodeEditorPage() {
       });
     });
     
+    // Detect fixed issues
+    const newHintIds = new Set(newHints.map(h => h.id));
+    const previousHintIds = new Set(hints.map(h => h.id));
+    
+    // Find issues that were present but are now fixed
+    const newlyFixedIssues = hints.filter(h => !newHintIds.has(h.id));
+    
+    if (newlyFixedIssues.length > 0) {
+      // Mark as fixed
+      const markedFixed = newlyFixedIssues.map(issue => ({
+        ...issue,
+        isFixed: true
+      }));
+      
+      setFixedHints(prev => [...markedFixed, ...prev]);
+      
+      // Remove from fixed list after 3 seconds
+      setTimeout(() => {
+        setFixedHints(prev => prev.filter(fh => !markedFixed.some(mf => mf.id === fh.id)));
+      }, 3000);
+    }
+    
     setHints(newHints);
   };
 
   const getIssueSummary = () => {
     const issueTypes = new Set<string>();
-    hints.forEach(hint => {
+    const allIssues = [...hints, ...fixedHints];
+    allIssues.forEach(hint => {
       if (hint.message.includes("caption")) issueTypes.add("caption");
       if (hint.message.includes("scope")) issueTypes.add("scope attributes");
       if (hint.message.includes("alt")) issueTypes.add("alt text");
@@ -284,11 +311,11 @@ export default function CodeEditorPage() {
       </div>
 
       {/* Accessibility Issues */}
-      {hints.length > 0 && (
+      {(hints.length > 0 || fixedHints.length > 0) && (
         <div className="border-t border-border bg-muted/10">
           <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
             <span className="text-sm font-medium text-foreground">
-              Accessibility Issues ({hints.length}): Missing {getIssueSummary()}
+              Accessibility Issues ({hints.length}): {hints.length > 0 ? `Missing ${getIssueSummary()}` : 'All fixed!'}
             </span>
             <Button
               size="icon"
@@ -309,10 +336,17 @@ export default function CodeEditorPage() {
             <div className="max-h-96 overflow-y-auto px-4 py-2 space-y-2">
               {hints.map((hint, index) => (
                 <AccessibilityHint
-                  key={index}
+                  key={hint.id}
                   issue={hint}
                   onClose={() => removeHint(index)}
                   data-testid={`hint-${index}`}
+                />
+              ))}
+              {fixedHints.map((hint, index) => (
+                <AccessibilityHint
+                  key={hint.id}
+                  issue={hint}
+                  data-testid={`hint-fixed-${index}`}
                 />
               ))}
             </div>
