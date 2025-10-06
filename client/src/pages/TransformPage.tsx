@@ -144,10 +144,26 @@ export default function TransformPage() {
     };
   }, []);
 
-  // Initial preview setup
+  // Update preview when code changes
   useEffect(() => {
-    setPreview({ html: htmlCode, css: cssCode, js: jsCode });
-  }, [htmlCode, cssCode, jsCode]);
+    // If no pattern is selected or it's "none", show original code
+    if (!selectedPattern || selectedPattern === "none") {
+      setPreview({ html: htmlCode, css: cssCode, js: jsCode });
+    } else {
+      // Re-apply the current transformation to the new code
+      const result = applyTransform(htmlCode, cssCode, selectedPattern);
+      if (result.tableCount > 0) {
+        setPreview({
+          html: result.html,
+          css: result.css,
+          js: jsCode,
+        });
+      } else {
+        // If no tables found, show original code
+        setPreview({ html: htmlCode, css: cssCode, js: jsCode });
+      }
+    }
+  }, [htmlCode, cssCode, jsCode, selectedPattern]);
 
   const handleTransform = () => {
     // Load the latest code from localStorage before transforming
