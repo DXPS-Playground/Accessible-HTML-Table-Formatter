@@ -213,7 +213,7 @@ export default function CodeEditorPage() {
               : 'flex'
           }`}>
             {showHtmlEditor && (
-              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'flex-1' : ''}>
+              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'w-full h-full' : 'h-full'}>
                 <CodeEditor
                   title="HTML"
                   language="html"
@@ -224,7 +224,7 @@ export default function CodeEditorPage() {
               </div>
             )}
             {showCssEditor && (
-              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'flex-1' : ''}>
+              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'w-full h-full' : 'h-full'}>
                 <CodeEditor
                   title="CSS"
                   language="css"
@@ -235,7 +235,7 @@ export default function CodeEditorPage() {
               </div>
             )}
             {showJsEditor && (
-              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'flex-1' : ''}>
+              <div className={[showHtmlEditor, showCssEditor, showJsEditor].filter(Boolean).length === 1 ? 'w-full h-full' : 'h-full'}>
                 <CodeEditor
                   title="JavaScript"
                   language="javascript"
