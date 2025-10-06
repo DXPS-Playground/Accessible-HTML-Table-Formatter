@@ -215,6 +215,11 @@ export default function CodeEditorPage() {
     setPreviewCss(cssCode);
     setPreviewJs(jsCode);
     
+    // Save to localStorage immediately before notifying other pages
+    localStorage.setItem("playground-html", htmlCode);
+    localStorage.setItem("playground-css", cssCode);
+    localStorage.setItem("playground-js", jsCode);
+    
     // Dispatch event to notify TransformPage of the update
     window.dispatchEvent(new Event("playground-update"));
   };
