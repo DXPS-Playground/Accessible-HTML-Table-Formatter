@@ -270,6 +270,35 @@ export default function TransformPage() {
     setLiveMessageType("success");
   };
 
+  // Extract JavaScript from HTML script tags and separate it
+  const getExportCode = () => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(preview.html, "text/html");
+    const scriptTags = doc.querySelectorAll("script");
+    
+    let extractedJs = "";
+    const scriptsToRemove: Element[] = [];
+    
+    scriptTags.forEach((script) => {
+      if (script.textContent) {
+        extractedJs += script.textContent.trim() + "\n\n";
+        scriptsToRemove.push(script);
+      }
+    });
+    
+    // Remove script tags from HTML for cleaner export
+    scriptsToRemove.forEach(script => script.remove());
+    
+    const cleanHtml = doc.body.innerHTML;
+    const combinedJs = extractedJs ? extractedJs + preview.js : preview.js;
+    
+    return {
+      html: cleanHtml,
+      css: preview.css,
+      js: combinedJs
+    };
+  };
+
   const handleCopy = async (content: string, section: string) => {
     try {
       await navigator.clipboard.writeText(content);
@@ -587,7 +616,7 @@ export default function TransformPage() {
             <DialogTitle>Export Transformed Code</DialogTitle>
             <DialogDescription>
               Copy the transformed HTML, CSS, and JavaScript code to use in your own website.
-              This includes all the responsive transformations applied to your table.
+              This includes all the responsive transformations and interactive features applied to your table.
             </DialogDescription>
           </DialogHeader>
           <Tabs defaultValue="html" className="flex-1 overflow-hidden flex flex-col">
@@ -602,7 +631,7 @@ export default function TransformPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(preview.html, "HTML")}
+                  onClick={() => handleCopy(getExportCode().html, "HTML")}
                   data-testid="button-copy-html"
                   className="gap-2"
                 >
@@ -620,7 +649,7 @@ export default function TransformPage() {
                 </Button>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{preview.html || htmlCode}</pre>
+                <pre className="text-xs font-mono">{getExportCode().html}</pre>
               </div>
             </TabsContent>
             <TabsContent value="css" className="flex-1 overflow-hidden flex flex-col mt-4">
@@ -629,7 +658,7 @@ export default function TransformPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(preview.css, "CSS")}
+                  onClick={() => handleCopy(getExportCode().css, "CSS")}
                   data-testid="button-copy-css"
                   className="gap-2"
                 >
@@ -647,16 +676,16 @@ export default function TransformPage() {
                 </Button>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{preview.css || cssCode}</pre>
+                <pre className="text-xs font-mono">{getExportCode().css}</pre>
               </div>
             </TabsContent>
             <TabsContent value="javascript" className="flex-1 overflow-hidden flex flex-col mt-4">
               <div className="flex justify-between items-center mb-2">
-                <p className="text-sm text-muted-foreground">JavaScript for interactive features</p>
+                <p className="text-sm text-muted-foreground">JavaScript for interactive features (includes pattern-generated code)</p>
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(preview.js, "JavaScript")}
+                  onClick={() => handleCopy(getExportCode().js, "JavaScript")}
                   data-testid="button-copy-js"
                   className="gap-2"
                 >
@@ -674,7 +703,7 @@ export default function TransformPage() {
                 </Button>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{preview.js || jsCode}</pre>
+                <pre className="text-xs font-mono">{getExportCode().js}</pre>
               </div>
             </TabsContent>
           </Tabs>
