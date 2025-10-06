@@ -21,7 +21,7 @@ export default function PreviewFrame({
   dotColor = "blue",
   "data-testid": testId,
 }: PreviewFrameProps) {
-  const content = useMemo(() => {
+  const srcDoc = useMemo(() => {
     return `<!DOCTYPE html>
 <html>
   <head>
@@ -72,7 +72,7 @@ export default function PreviewFrame({
           <iframe
             data-testid={testId}
             title={title}
-            srcDoc={content}
+            srcDoc={srcDoc}
             className="w-full border-2 border-border rounded-lg bg-white"
             style={{ height: "600px" }}
             sandbox="allow-scripts"
