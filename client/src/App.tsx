@@ -42,6 +42,7 @@ function App() {
                     variant={location === "/" ? "default" : "ghost"}
                     size="sm"
                     data-testid="nav-code-editor"
+                    className={location === "/" ? "bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700" : ""}
                   >
                     Code Editor
                   </Button>
@@ -51,6 +52,7 @@ function App() {
                     variant={location === "/transform" ? "default" : "ghost"}
                     size="sm"
                     data-testid="nav-transform"
+                    className={location === "/transform" ? "bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700" : ""}
                   >
                     Transform
                   </Button>

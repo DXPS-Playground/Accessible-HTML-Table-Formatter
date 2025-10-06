@@ -405,7 +405,7 @@ export default function CodeEditorPage() {
                           variant="ghost"
                           onClick={formatHTML}
                           data-testid="button-format-html"
-                          className="h-8 gap-1.5"
+                          className="h-8 gap-1.5 hover:bg-green-600 hover:text-white dark:hover:bg-green-600"
                         >
                           <Wand2 className="w-3.5 h-3.5" />
                           <span className="text-xs">Format Code</span>
@@ -484,7 +484,7 @@ export default function CodeEditorPage() {
               variant="ghost"
               onClick={() => checkAccessibility(htmlCode)}
               data-testid="button-check-accessibility"
-              className="h-8 gap-1.5"
+              className="h-8 gap-1.5 hover:bg-green-600 hover:text-white dark:hover:bg-green-600"
               aria-label="Check accessibility"
             >
               <ScanEye className="w-3.5 h-3.5" />

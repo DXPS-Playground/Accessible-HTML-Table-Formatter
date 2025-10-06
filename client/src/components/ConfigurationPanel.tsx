@@ -266,6 +266,7 @@ export default function ConfigurationPanel({
               <Button
                 onClick={handleApply}
                 data-testid="button-apply-config"
+                className="bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700"
               >
                 Apply
               </Button>

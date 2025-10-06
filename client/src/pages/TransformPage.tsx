@@ -400,6 +400,7 @@ export default function TransformPage() {
                   onClick={handleTransform}
                   variant="default"
                   data-testid="button-transform"
+                  className="bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700"
                 >
                   Transform
                 </Button>
@@ -407,7 +408,7 @@ export default function TransformPage() {
                   onClick={() => setIsExportOpen(true)}
                   variant="secondary"
                   data-testid="button-export"
-                  className="gap-2"
+                  className="gap-2 bg-green-600 hover:bg-green-700 dark:bg-green-600 dark:hover:bg-green-700 text-white"
                 >
                   <Download className="w-4 h-4" />
                   Export Code
