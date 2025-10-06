@@ -29,8 +29,8 @@ export default function AccessibilityHint({
         <p className="text-sm text-foreground font-medium">{issue.message}</p>
         <div className="text-sm text-muted-foreground">
           <p className="mb-2"><span className="font-medium text-foreground">Fix:</span> {issue.fix}</p>
-          <div className="bg-card border border-border rounded-md p-3 font-mono text-xs overflow-x-auto">
-            <pre className="text-foreground">{issue.codeExample}</pre>
+          <div className="bg-card border border-border rounded-md p-3 font-mono text-xs">
+            <pre className="text-foreground whitespace-pre-wrap break-words">{issue.codeExample}</pre>
           </div>
         </div>
       </div>
