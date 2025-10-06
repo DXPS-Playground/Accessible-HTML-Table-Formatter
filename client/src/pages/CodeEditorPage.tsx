@@ -77,13 +77,26 @@ const INITIAL_JS = `// JavaScript for interactive features
 console.log('Preview loaded');`;
 
 export default function CodeEditorPage() {
-  const [htmlCode, setHtmlCode] = useState(INITIAL_HTML);
-  const [cssCode, setCssCode] = useState(INITIAL_CSS);
-  const [jsCode, setJsCode] = useState(INITIAL_JS);
+  // Load from localStorage immediately on initialization
+  const [htmlCode, setHtmlCode] = useState(() => 
+    localStorage.getItem("playground-html") || INITIAL_HTML
+  );
+  const [cssCode, setCssCode] = useState(() => 
+    localStorage.getItem("playground-css") || INITIAL_CSS
+  );
+  const [jsCode, setJsCode] = useState(() => 
+    localStorage.getItem("playground-js") || INITIAL_JS
+  );
   
-  const [previewHtml, setPreviewHtml] = useState(INITIAL_HTML);
-  const [previewCss, setPreviewCss] = useState(INITIAL_CSS);
-  const [previewJs, setPreviewJs] = useState(INITIAL_JS);
+  const [previewHtml, setPreviewHtml] = useState(() => 
+    localStorage.getItem("playground-html") || INITIAL_HTML
+  );
+  const [previewCss, setPreviewCss] = useState(() => 
+    localStorage.getItem("playground-css") || INITIAL_CSS
+  );
+  const [previewJs, setPreviewJs] = useState(() => 
+    localStorage.getItem("playground-js") || INITIAL_JS
+  );
   
   const [hints, setHints] = useState<AccessibilityIssue[]>([]);
   const [fixedHints, setFixedHints] = useState<AccessibilityIssue[]>([]);
@@ -94,15 +107,9 @@ export default function CodeEditorPage() {
   const [isHintsExpanded, setIsHintsExpanded] = useState(true);
   const [showPreview, setShowPreview] = useState(true);
 
-  // Load from localStorage on mount
+  // Check accessibility on initial load
   useEffect(() => {
-    const savedHtml = localStorage.getItem("playground-html");
-    const savedCss = localStorage.getItem("playground-css");
-    const savedJs = localStorage.getItem("playground-js");
-    
-    if (savedHtml) setHtmlCode(savedHtml);
-    if (savedCss) setCssCode(savedCss);
-    if (savedJs) setJsCode(savedJs);
+    checkAccessibility(htmlCode);
   }, []);
 
   // Save to localStorage when code changes
