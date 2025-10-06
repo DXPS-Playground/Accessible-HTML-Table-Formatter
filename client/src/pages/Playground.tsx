@@ -1,8 +1,16 @@
 import { useState, useEffect } from "react";
-import { Play, HelpCircle, ChevronUp, ChevronDown } from "lucide-react";
+import { Play, HelpCircle, ChevronUp, ChevronDown, Copy, Check, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CodeEditor from "@/components/CodeEditor";
 import PreviewFrame from "@/components/PreviewFrame";
 import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
@@ -11,6 +19,7 @@ import LiveRegion from "@/components/LiveRegion";
 import AccessibilityHint from "@/components/AccessibilityHint";
 import ThemeToggle from "@/components/ThemeToggle";
 import { applyTransform } from "@/lib/tableTransforms";
+import { useToast } from "@/hooks/use-toast";
 
 const INITIAL_HTML = `<table>
   <caption>Found Pets Intake List</caption>
@@ -82,6 +91,7 @@ const INITIAL_JS = `// JavaScript for interactive features
 console.log('Preview loaded');`;
 
 export default function Playground() {
+  const { toast } = useToast();
   const [htmlCode, setHtmlCode] = useState(INITIAL_HTML);
   const [cssCode, setCssCode] = useState(INITIAL_CSS);
   const [jsCode, setJsCode] = useState(INITIAL_JS);
@@ -91,6 +101,7 @@ export default function Playground() {
   
   const [selectedPattern, setSelectedPattern] = useState<MobilePattern>("none");
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
   const [liveMessageType, setLiveMessageType] = useState<"success" | "warning" | "error" | "info">("info");
   
@@ -98,6 +109,7 @@ export default function Playground() {
   const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
   const [showNormalPreview, setShowNormalPreview] = useState(true);
   const [showResponsivePreview, setShowResponsivePreview] = useState(true);
+  const [copiedSection, setCopiedSection] = useState<string | null>(null);
 
   useEffect(() => {
     handleRun();
@@ -188,6 +200,24 @@ export default function Playground() {
 
   const removeHint = (index: number) => {
     setHints((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleCopy = async (content: string, section: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedSection(section);
+      setTimeout(() => setCopiedSection(null), 2000);
+      toast({
+        title: "Copied!",
+        description: `${section} code copied to clipboard.`,
+      });
+    } catch (err) {
+      toast({
+        title: "Copy failed",
+        description: "Unable to copy to clipboard.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -299,6 +329,15 @@ export default function Playground() {
             >
               Transform
             </Button>
+            <Button
+              onClick={() => setIsExportOpen(true)}
+              variant="secondary"
+              data-testid="button-export"
+              className="gap-2"
+            >
+              <Download className="w-4 h-4" />
+              Export Code
+            </Button>
             <div className="flex-1" />
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
@@ -374,6 +413,107 @@ export default function Playground() {
         {/* Help Panel */}
         <HelpPanel isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
       </div>
+
+      {/* Export Code Dialog */}
+      <Dialog open={isExportOpen} onOpenChange={setIsExportOpen}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col" data-testid="dialog-export">
+          <DialogHeader>
+            <DialogTitle>Export Transformed Code</DialogTitle>
+            <DialogDescription>
+              Copy the transformed HTML, CSS, and JavaScript code to use in your own website.
+              This includes all the responsive transformations applied to your table.
+            </DialogDescription>
+          </DialogHeader>
+          <Tabs defaultValue="html" className="flex-1 overflow-hidden flex flex-col">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="html" data-testid="tab-html">HTML</TabsTrigger>
+              <TabsTrigger value="css" data-testid="tab-css">CSS</TabsTrigger>
+              <TabsTrigger value="javascript" data-testid="tab-javascript">JavaScript</TabsTrigger>
+            </TabsList>
+            <TabsContent value="html" className="flex-1 overflow-hidden flex flex-col mt-4">
+              <div className="flex justify-between items-center mb-2">
+                <p className="text-sm text-muted-foreground">HTML with transformed structure</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopy(responsivePreview.html, "HTML")}
+                  data-testid="button-copy-html"
+                  className="gap-2"
+                >
+                  {copiedSection === "HTML" ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy HTML
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
+                <pre className="text-xs font-mono">{responsivePreview.html || htmlCode}</pre>
+              </div>
+            </TabsContent>
+            <TabsContent value="css" className="flex-1 overflow-hidden flex flex-col mt-4">
+              <div className="flex justify-between items-center mb-2">
+                <p className="text-sm text-muted-foreground">CSS with responsive media queries</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopy(responsivePreview.css, "CSS")}
+                  data-testid="button-copy-css"
+                  className="gap-2"
+                >
+                  {copiedSection === "CSS" ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy CSS
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
+                <pre className="text-xs font-mono">{responsivePreview.css || cssCode}</pre>
+              </div>
+            </TabsContent>
+            <TabsContent value="javascript" className="flex-1 overflow-hidden flex flex-col mt-4">
+              <div className="flex justify-between items-center mb-2">
+                <p className="text-sm text-muted-foreground">JavaScript for interactive features</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopy(responsivePreview.js, "JavaScript")}
+                  data-testid="button-copy-js"
+                  className="gap-2"
+                >
+                  {copiedSection === "JavaScript" ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      Copy JavaScript
+                    </>
+                  )}
+                </Button>
+              </div>
+              <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
+                <pre className="text-xs font-mono">{responsivePreview.js || jsCode}</pre>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
