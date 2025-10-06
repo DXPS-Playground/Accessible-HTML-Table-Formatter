@@ -9,6 +9,13 @@ export interface FieldMapping {
 
 export function extractTableHeaders(tableElement: HTMLTableElement): string[] {
   const headers: string[] = [];
+  
+  // Check if there's a caption
+  const caption = tableElement.querySelector("caption");
+  if (caption && caption.textContent?.trim()) {
+    headers.push("Caption");
+  }
+  
   const headerCells = tableElement.querySelectorAll("thead th");
   headerCells.forEach((th) => {
     headers.push(th.textContent?.trim() || "");
@@ -135,6 +142,8 @@ function applyCardList(doc: Document, tables: NodeListOf<HTMLTableElement>, cust
   tables.forEach((table, tableIndex) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
+    const caption = table.querySelector("caption");
+    const captionText = caption?.textContent?.trim() || "";
     
     // Add a class to the table for desktop display
     table.classList.add("responsive-table");
@@ -154,6 +163,9 @@ function applyCardList(doc: Document, tables: NodeListOf<HTMLTableElement>, cust
       
       // Helper to get cell content by header name
       const getCellByHeader = (headerName: string) => {
+        if (headerName === "Caption") {
+          return captionText;
+        }
         const headerIndex = headers.indexOf(headerName);
         return headerIndex >= 0 ? cells[headerIndex]?.textContent || "" : "";
       };

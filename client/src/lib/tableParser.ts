@@ -9,6 +9,12 @@ export function parseTableHeaders(html: string): string[] {
   
   const headers: string[] = [];
   
+  // Check if there's a caption
+  const caption = table.querySelector("caption");
+  if (caption && caption.textContent?.trim()) {
+    headers.push("Caption");
+  }
+  
   // Try to find headers in thead
   const theadHeaders = table.querySelectorAll("thead th");
   if (theadHeaders.length > 0) {
