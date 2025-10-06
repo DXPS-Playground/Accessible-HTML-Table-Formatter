@@ -54,11 +54,11 @@ export function applyTransform(
       transformedCss = css + getDetailsSummaryStyles();
       break;
     case "accordion-rows":
-      transformedHtml = applyAccordionRows(doc, tables);
+      transformedHtml = applyAccordionRows(doc, tables, customMapping);
       transformedCss = css + getAccordionStyles();
       break;
     case "horizontal-scroll":
-      transformedHtml = applyHorizontalScroll(doc, tables);
+      transformedHtml = applyHorizontalScroll(doc, tables, customMapping);
       transformedCss = css + getHorizontalScrollStyles();
       break;
     case "two-column-cards":
@@ -66,7 +66,7 @@ export function applyTransform(
       transformedCss = css + getTwoColumnCardsStyles();
       break;
     case "gallery-facts":
-      transformedHtml = applyGalleryFacts(doc, tables);
+      transformedHtml = applyGalleryFacts(doc, tables, customMapping);
       transformedCss = css + getGalleryFactsStyles();
       break;
     default:
@@ -402,6 +402,8 @@ function applyDetailsSummary(doc: Document, tables: NodeListOf<HTMLTableElement>
   tables.forEach((table) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
+    const caption = table.querySelector("caption");
+    const captionText = caption?.textContent?.trim() || "";
     
     // Add a class to the table for desktop display
     table.classList.add("responsive-table");
@@ -416,18 +418,64 @@ function applyDetailsSummary(doc: Document, tables: NodeListOf<HTMLTableElement>
       
       const summary = doc.createElement("summary");
       const cells = row.querySelectorAll("td");
-      summary.textContent = cells[0]?.textContent || "Item";
+      
+      // Helper to get cell content by header name
+      const getCellByHeader = (headerName: string) => {
+        if (headerName === "Caption") {
+          return captionText;
+        }
+        const headerIndex = headers.indexOf(headerName);
+        return headerIndex >= 0 ? cells[headerIndex]?.textContent || "" : "";
+      };
+      
+      // Use custom mapping if provided
+      const hasCustomMapping = customMapping && (
+        customMapping.header.length > 0 || 
+        customMapping.primary.length > 0 || 
+        customMapping.secondary.length > 0 || 
+        customMapping.footer.length > 0
+      );
+      
+      if (hasCustomMapping) {
+        // Use first field from header or primary as summary
+        const summaryField = customMapping.header[0] || customMapping.primary[0];
+        summary.textContent = summaryField ? getCellByHeader(summaryField) : "Item";
+      } else {
+        summary.textContent = cells[0]?.textContent || "Item";
+      }
+      
       details.appendChild(summary);
       
       const content = doc.createElement("div");
       content.className = "details-content";
       
-      cells.forEach((cell, cellIndex) => {
-        if (cellIndex === 0) return;
-        const field = doc.createElement("div");
-        field.innerHTML = `<strong>${headers[cellIndex]}:</strong> ${cell.textContent}`;
-        content.appendChild(field);
-      });
+      if (hasCustomMapping) {
+        // Get all fields in order from custom mapping (skip the first summary field)
+        const allMappedFields = [
+          ...customMapping.header,
+          ...customMapping.primary,
+          ...customMapping.secondary,
+          ...customMapping.footer
+        ];
+        
+        // Skip the first field (used in summary)
+        allMappedFields.slice(1).forEach((headerName) => {
+          const value = getCellByHeader(headerName);
+          if (value) {
+            const field = doc.createElement("div");
+            field.innerHTML = `<strong>${headerName}:</strong> ${value}`;
+            content.appendChild(field);
+          }
+        });
+      } else {
+        // Default behavior
+        cells.forEach((cell, cellIndex) => {
+          if (cellIndex === 0) return;
+          const field = doc.createElement("div");
+          field.innerHTML = `<strong>${headers[cellIndex]}:</strong> ${cell.textContent}`;
+          content.appendChild(field);
+        });
+      }
       
       details.appendChild(content);
       container.appendChild(details);
@@ -495,10 +543,12 @@ function getDetailsSummaryStyles(): string {
 `;
 }
 
-function applyAccordionRows(doc: Document, tables: NodeListOf<HTMLTableElement>): string {
+function applyAccordionRows(doc: Document, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
   tables.forEach((table, tableIndex) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
+    const caption = table.querySelector("caption");
+    const captionText = caption?.textContent?.trim() || "";
     
     // Add a class to the table for desktop display
     table.classList.add("responsive-table");
@@ -519,7 +569,31 @@ function applyAccordionRows(doc: Document, tables: NodeListOf<HTMLTableElement>)
       button.id = `trigger-${tableIndex}-${rowIndex}`;
       
       const cells = row.querySelectorAll("td");
-      button.textContent = cells[0]?.textContent || `Item ${rowIndex + 1}`;
+      
+      // Helper to get cell content by header name
+      const getCellByHeader = (headerName: string) => {
+        if (headerName === "Caption") {
+          return captionText;
+        }
+        const headerIndex = headers.indexOf(headerName);
+        return headerIndex >= 0 ? cells[headerIndex]?.textContent || "" : "";
+      };
+      
+      // Use custom mapping if provided
+      const hasCustomMapping = customMapping && (
+        customMapping.header.length > 0 || 
+        customMapping.primary.length > 0 || 
+        customMapping.secondary.length > 0 || 
+        customMapping.footer.length > 0
+      );
+      
+      if (hasCustomMapping) {
+        // Use first field from header or primary as button text
+        const buttonField = customMapping.header[0] || customMapping.primary[0];
+        button.textContent = buttonField ? getCellByHeader(buttonField) : `Item ${rowIndex + 1}`;
+      } else {
+        button.textContent = cells[0]?.textContent || `Item ${rowIndex + 1}`;
+      }
       
       const panel = doc.createElement("div");
       panel.className = "accordion-panel";
@@ -528,12 +602,33 @@ function applyAccordionRows(doc: Document, tables: NodeListOf<HTMLTableElement>)
       panel.setAttribute("aria-labelledby", `trigger-${tableIndex}-${rowIndex}`);
       panel.hidden = true;
       
-      cells.forEach((cell, cellIndex) => {
-        if (cellIndex === 0) return;
-        const field = doc.createElement("div");
-        field.innerHTML = `<strong>${headers[cellIndex]}:</strong> ${cell.textContent}`;
-        panel.appendChild(field);
-      });
+      if (hasCustomMapping) {
+        // Get all fields in order from custom mapping (skip the first button field)
+        const allMappedFields = [
+          ...customMapping.header,
+          ...customMapping.primary,
+          ...customMapping.secondary,
+          ...customMapping.footer
+        ];
+        
+        // Skip the first field (used in button)
+        allMappedFields.slice(1).forEach((headerName) => {
+          const value = getCellByHeader(headerName);
+          if (value) {
+            const field = doc.createElement("div");
+            field.innerHTML = `<strong>${headerName}:</strong> ${value}`;
+            panel.appendChild(field);
+          }
+        });
+      } else {
+        // Default behavior
+        cells.forEach((cell, cellIndex) => {
+          if (cellIndex === 0) return;
+          const field = doc.createElement("div");
+          field.innerHTML = `<strong>${headers[cellIndex]}:</strong> ${cell.textContent}`;
+          panel.appendChild(field);
+        });
+      }
       
       item.appendChild(button);
       item.appendChild(panel);
@@ -634,7 +729,7 @@ function getAccordionStyles(): string {
 `;
 }
 
-function applyHorizontalScroll(doc: Document, tables: NodeListOf<HTMLTableElement>): string {
+function applyHorizontalScroll(doc: Document, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
   tables.forEach((table) => {
     const wrapper = doc.createElement("div");
     wrapper.className = "scroll-wrapper";
@@ -810,7 +905,7 @@ function getTwoColumnCardsStyles(): string {
 `;
 }
 
-function applyGalleryFacts(doc: Document, tables: NodeListOf<HTMLTableElement>): string {
+function applyGalleryFacts(doc: Document, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
   tables.forEach((table) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
