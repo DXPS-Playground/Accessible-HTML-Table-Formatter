@@ -44,6 +44,14 @@ Preferred communication style: Simple, everyday language.
   - Field mappings persist and apply immediately to transformations
   - Visual mobile card layout template shows structure
   - Works with Card List, Details/Summary, and Two-Column Cards patterns
+- **Enhanced Export Code Dialog with Format Code Buttons**:
+  - Added "Format Code" button (green styling with wand icon) to each tab in Export Code dialog (HTML, CSS, JavaScript)
+  - Formatting is applied on-demand when button is clicked, showing formatted version in preview
+  - Format state resets when dialog reopens, always showing unformatted code first
+  - Copy button uses formatted version if available, otherwise copies unformatted code
+  - HTML formatter: Adds proper indentation and line breaks while preserving short inline elements
+  - CSS formatter: Adds line breaks and indentation to rules and properties
+  - JavaScript formatter: Adds basic line breaks for better readability
 
 ## System Architecture
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Download, Copy, Check, Settings } from "lucide-react";
+import { Download, Copy, Check, Settings, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -123,6 +123,19 @@ export default function TransformPage() {
   
   const [viewMode, setViewMode] = useState<"preview" | "source">("preview");
   const [isDesktopView, setIsDesktopView] = useState(false);
+  
+  const [formattedExportHtml, setFormattedExportHtml] = useState<string>("");
+  const [formattedExportCss, setFormattedExportCss] = useState<string>("");
+  const [formattedExportJs, setFormattedExportJs] = useState<string>("");
+
+  // Reset formatted state when export dialog opens
+  useEffect(() => {
+    if (isExportOpen) {
+      setFormattedExportHtml("");
+      setFormattedExportCss("");
+      setFormattedExportJs("");
+    }
+  }, [isExportOpen]);
 
   // Keep track of the current pattern and mapping with refs so event handlers always have the latest value
   const selectedPatternRef = useRef(selectedPattern);
@@ -312,6 +325,111 @@ export default function TransformPage() {
       toast({
         title: "Copy failed",
         description: "Unable to copy to clipboard.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const formatExportHtml = () => {
+    try {
+      const exportCode = getExportCode();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(exportCode.html, 'text/html');
+      
+      const lines: string[] = [];
+      const formatNode = (node: Node, level: number): void => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const element = node as Element;
+          const tagName = element.tagName.toLowerCase();
+          const attributes = Array.from(element.attributes)
+            .map(attr => `${attr.name}="${attr.value}"`)
+            .join(' ');
+          
+          const openTag = attributes ? `<${tagName} ${attributes}>` : `<${tagName}>`;
+          const closeTag = `</${tagName}>`;
+          
+          const hasOnlyText = element.childNodes.length === 1 && 
+                             element.childNodes[0].nodeType === Node.TEXT_NODE;
+          const textContent = hasOnlyText ? element.childNodes[0].textContent?.trim() : '';
+          const isShort = hasOnlyText && textContent && textContent.length < 50;
+          
+          if (isShort) {
+            lines.push(' '.repeat(level * 2) + openTag + textContent + closeTag);
+          } else {
+            lines.push(' '.repeat(level * 2) + openTag);
+            element.childNodes.forEach(child => formatNode(child, level + 1));
+            lines.push(' '.repeat(level * 2) + closeTag);
+          }
+        } else if (node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent?.trim();
+          if (text) {
+            lines.push(' '.repeat(level * 2) + text);
+          }
+        }
+      };
+      
+      if (doc.body && doc.body.childNodes.length > 0) {
+        doc.body.childNodes.forEach(child => formatNode(child, 0));
+      }
+      
+      setFormattedExportHtml(lines.join('\n'));
+      toast({
+        title: "Formatted!",
+        description: "HTML code has been formatted.",
+      });
+    } catch (error) {
+      toast({
+        title: "Format failed",
+        description: "Unable to format HTML.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const formatExportCss = () => {
+    try {
+      const exportCode = getExportCode();
+      // Basic CSS formatting: add line breaks and indentation
+      const formatted = exportCode.css
+        .replace(/\{/g, ' {\n  ')
+        .replace(/;/g, ';\n  ')
+        .replace(/\}/g, '\n}\n')
+        .replace(/  \n\}/g, '\n}')
+        .trim();
+      
+      setFormattedExportCss(formatted);
+      toast({
+        title: "Formatted!",
+        description: "CSS code has been formatted.",
+      });
+    } catch (error) {
+      toast({
+        title: "Format failed",
+        description: "Unable to format CSS.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const formatExportJs = () => {
+    try {
+      const exportCode = getExportCode();
+      // Basic JS formatting: add line breaks
+      const formatted = exportCode.js
+        .replace(/;(?!\n)/g, ';\n')
+        .replace(/\{(?!\n)/g, ' {\n  ')
+        .replace(/\}(?!\n)/g, '\n}\n')
+        .trim();
+      
+      setFormattedExportJs(formatted);
+      toast({
+        title: "Formatted!",
+        description: "JavaScript code has been formatted.",
+      });
+    } catch (error) {
+      toast({
+        title: "Format failed",
+        description: "Unable to format JavaScript.",
         variant: "destructive",
       });
     }
@@ -629,82 +747,118 @@ export default function TransformPage() {
             <TabsContent value="html" className="flex-1 overflow-hidden flex flex-col mt-4">
               <div className="flex justify-between items-center mb-2">
                 <p className="text-sm text-muted-foreground">HTML with transformed structure</p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleCopy(getExportCode().html, "HTML")}
-                  data-testid="button-copy-html"
-                  className="gap-2"
-                >
-                  {copiedSection === "HTML" ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      Copy HTML
-                    </>
-                  )}
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={formatExportHtml}
+                    data-testid="button-format-html"
+                    className="gap-2 hover:bg-green-600 hover:text-white dark:hover:bg-green-600"
+                  >
+                    <Wand2 className="w-4 h-4" />
+                    Format Code
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopy(formattedExportHtml || getExportCode().html, "HTML")}
+                    data-testid="button-copy-html"
+                    className="gap-2"
+                  >
+                    {copiedSection === "HTML" ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        Copy HTML
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{getExportCode().html}</pre>
+                <pre className="text-xs font-mono">{formattedExportHtml || getExportCode().html}</pre>
               </div>
             </TabsContent>
             <TabsContent value="css" className="flex-1 overflow-hidden flex flex-col mt-4">
               <div className="flex justify-between items-center mb-2">
                 <p className="text-sm text-muted-foreground">CSS with responsive media queries</p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleCopy(getExportCode().css, "CSS")}
-                  data-testid="button-copy-css"
-                  className="gap-2"
-                >
-                  {copiedSection === "CSS" ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      Copy CSS
-                    </>
-                  )}
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={formatExportCss}
+                    data-testid="button-format-css"
+                    className="gap-2 hover:bg-green-600 hover:text-white dark:hover:bg-green-600"
+                  >
+                    <Wand2 className="w-4 h-4" />
+                    Format Code
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopy(formattedExportCss || getExportCode().css, "CSS")}
+                    data-testid="button-copy-css"
+                    className="gap-2"
+                  >
+                    {copiedSection === "CSS" ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        Copy CSS
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{getExportCode().css}</pre>
+                <pre className="text-xs font-mono">{formattedExportCss || getExportCode().css}</pre>
               </div>
             </TabsContent>
             <TabsContent value="javascript" className="flex-1 overflow-hidden flex flex-col mt-4">
               <div className="flex justify-between items-center mb-2">
                 <p className="text-sm text-muted-foreground">JavaScript for interactive features (includes pattern-generated code)</p>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleCopy(getExportCode().js, "JavaScript")}
-                  data-testid="button-copy-js"
-                  className="gap-2"
-                >
-                  {copiedSection === "JavaScript" ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      Copy JavaScript
-                    </>
-                  )}
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={formatExportJs}
+                    data-testid="button-format-js"
+                    className="gap-2 hover:bg-green-600 hover:text-white dark:hover:bg-green-600"
+                  >
+                    <Wand2 className="w-4 h-4" />
+                    Format Code
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopy(formattedExportJs || getExportCode().js, "JavaScript")}
+                    data-testid="button-copy-js"
+                    className="gap-2"
+                  >
+                    {copiedSection === "JavaScript" ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        Copy JavaScript
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
               <div className="flex-1 overflow-auto border rounded-lg bg-muted/20 p-4">
-                <pre className="text-xs font-mono">{getExportCode().js}</pre>
+                <pre className="text-xs font-mono">{formattedExportJs || getExportCode().js}</pre>
               </div>
             </TabsContent>
           </Tabs>
