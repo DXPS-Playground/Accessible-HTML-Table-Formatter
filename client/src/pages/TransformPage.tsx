@@ -322,63 +322,60 @@ export default function TransformPage() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Collapsible Controls */}
-      <Accordion type="multiple" defaultValue={["device-settings", "pattern-settings"]} className="border-b border-border">
-        <AccordionItem value="device-settings">
+      <Accordion type="single" collapsible defaultValue="settings" className="border-b border-border">
+        <AccordionItem value="settings">
           <AccordionTrigger className="px-4 py-3 hover:no-underline">
-            <span className="text-sm font-medium">Device Settings</span>
+            <span className="text-sm font-medium">Transform Settings</span>
           </AccordionTrigger>
           <AccordionContent>
-            <DeviceControls
-              selectedDevice={selectedDevice}
-              onDeviceChange={setSelectedDevice}
-              zoom={zoom}
-              onZoomChange={setZoom}
-              isDesktopView={isDesktopView}
-              onDesktopViewChange={setIsDesktopView}
-            />
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="pattern-settings">
-          <AccordionTrigger className="px-4 py-3 hover:no-underline">
-            <span className="text-sm font-medium">Mobile Pattern Settings</span>
-          </AccordionTrigger>
-          <AccordionContent>
-            <div className="px-4 pb-3 flex items-center gap-4">
-              <label className="text-sm font-medium text-foreground">
-                Mobile Pattern:
-              </label>
-              <PatternSelector
-                value={selectedPattern}
-                onChange={setSelectedPattern}
-                data-testid="select-pattern"
+            <div className="space-y-4">
+              {/* Device Controls */}
+              <DeviceControls
+                selectedDevice={selectedDevice}
+                onDeviceChange={setSelectedDevice}
+                zoom={zoom}
+                onZoomChange={setZoom}
+                isDesktopView={isDesktopView}
+                onDesktopViewChange={setIsDesktopView}
               />
-              <Button
-                onClick={handleOpenConfig}
-                variant="outline"
-                data-testid="button-configure"
-                className="gap-2"
-                disabled={selectedPattern === "none"}
-              >
-                <Settings className="w-4 h-4" />
-                Configure Layout
-              </Button>
-              <Button
-                onClick={handleTransform}
-                variant="default"
-                data-testid="button-transform"
-              >
-                Transform
-              </Button>
-              <Button
-                onClick={() => setIsExportOpen(true)}
-                variant="secondary"
-                data-testid="button-export"
-                className="gap-2"
-              >
-                <Download className="w-4 h-4" />
-                Export Code
-              </Button>
+
+              {/* Pattern Settings */}
+              <div className="px-4 pb-3 flex items-center gap-4 border-t border-border pt-3">
+                <label className="text-sm font-medium text-foreground">
+                  Mobile Pattern:
+                </label>
+                <PatternSelector
+                  value={selectedPattern}
+                  onChange={setSelectedPattern}
+                  data-testid="select-pattern"
+                />
+                <Button
+                  onClick={handleOpenConfig}
+                  variant="outline"
+                  data-testid="button-configure"
+                  className="gap-2"
+                  disabled={selectedPattern === "none"}
+                >
+                  <Settings className="w-4 h-4" />
+                  Configure Layout
+                </Button>
+                <Button
+                  onClick={handleTransform}
+                  variant="default"
+                  data-testid="button-transform"
+                >
+                  Transform
+                </Button>
+                <Button
+                  onClick={() => setIsExportOpen(true)}
+                  variant="secondary"
+                  data-testid="button-export"
+                  className="gap-2"
+                >
+                  <Download className="w-4 h-4" />
+                  Export Code
+                </Button>
+              </div>
             </div>
           </AccordionContent>
         </AccordionItem>
