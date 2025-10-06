@@ -245,7 +245,7 @@ export default function ConfigurationPanel({
           </div>
 
           {/* Available Fields - Right Side */}
-          <div className="w-64 space-y-2">
+          <div className="w-64 space-y-2 sticky top-0 self-start">
             <Label className="text-sm font-semibold">Available Fields</Label>
             <div className="flex flex-wrap gap-2 p-3 border border-border rounded-lg bg-background">
               {unassignedFields.length === 0 ? (
