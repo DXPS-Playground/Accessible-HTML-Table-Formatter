@@ -43,7 +43,7 @@ Preferred communication style: Simple, everyday language.
   - Supports reordering fields within zones
   - Field mappings persist and apply immediately to transformations
   - Visual mobile card layout template shows structure
-  - Works with Card List, Details/Summary, and Two-Column Cards patterns
+  - Works with all mobile transformation patterns
 - **Enhanced Export Code Dialog with Format Code Buttons**:
   - Added "Format Code" button (green styling with wand icon) to each tab in Export Code dialog (HTML, CSS, JavaScript)
   - Formatting is applied on-demand when button is clicked, showing formatted version in preview
@@ -52,6 +52,18 @@ Preferred communication style: Simple, everyday language.
   - HTML formatter: Adds proper indentation and line breaks while preserving short inline elements
   - CSS formatter: Adds line breaks and indentation to rules and properties
   - JavaScript formatter: Adds basic line breaks for better readability
+- **Universal Configure Layout Support**:
+  - Configure Layout button now enabled for all mobile transformation patterns (not just Card List)
+  - Caption field included in configuration options (appears when table has a `<caption>` element)
+  - All patterns support custom field mapping:
+    - CSS Stacked: Filters visible fields based on mapping, hides unmapped fields. Caption displays naturally as table caption.
+    - Card List: Full custom mapping with header, primary, secondary, and footer zones. Caption can be placed in any zone.
+    - Details/Summary: First field becomes summary, rest appear in collapsible content. Caption can be used as summary or content.
+    - Accordion Rows: First field becomes accordion button, rest appear in panel. Caption can be used as button or panel content.
+    - Two-Column Cards: Fields displayed in two-column grid layout. Caption can appear in any position.
+    - Horizontal Scroll: Custom mapping controls which columns appear in scrollable table. Caption displays naturally as table caption.
+    - Gallery + Facts: Custom mapping determines which fields display in card layout. Caption can appear in any card section.
+  - Caption is a virtual field representing the table's caption element, available for patterns that generate new DOM structures
 
 ## System Architecture
 

@@ -10,16 +10,29 @@ export interface FieldMapping {
 export function extractTableHeaders(tableElement: HTMLTableElement): string[] {
   const headers: string[] = [];
   
-  // Check if there's a caption
+  // Try to find headers in thead
+  const headerCells = tableElement.querySelectorAll("thead th");
+  if (headerCells.length > 0) {
+    headerCells.forEach((th) => {
+      headers.push(th.textContent?.trim() || "");
+    });
+  } else {
+    // If no thead, try first row
+    const firstRow = tableElement.querySelector("tr");
+    if (firstRow) {
+      const cells = firstRow.querySelectorAll("th, td");
+      cells.forEach((cell) => {
+        headers.push(cell.textContent?.trim() || "");
+      });
+    }
+  }
+  
+  // Check if there's a caption and add it as a virtual field (at the end, not beginning)
   const caption = tableElement.querySelector("caption");
   if (caption && caption.textContent?.trim()) {
     headers.push("Caption");
   }
   
-  const headerCells = tableElement.querySelectorAll("thead th");
-  headerCells.forEach((th) => {
-    headers.push(th.textContent?.trim() || "");
-  });
   return headers;
 }
 
@@ -92,13 +105,13 @@ function addDataLabels(doc: Document, tables: NodeListOf<HTMLTableElement>, cust
       
       // If custom mapping is provided, filter cells based on mapping
       if (customMapping && (customMapping.header.length > 0 || customMapping.primary.length > 0 || customMapping.secondary.length > 0 || customMapping.footer.length > 0)) {
-        // Get all fields in order from custom mapping
+        // Get all fields in order from custom mapping (exclude "Caption" since it's not a column)
         const allMappedFields = [
           ...customMapping.header,
           ...customMapping.primary,
           ...customMapping.secondary,
           ...customMapping.footer
-        ];
+        ].filter(field => field !== "Caption");
         
         // Hide cells not in the mapping
         cells.forEach((cell, index) => {
