@@ -6,6 +6,7 @@ interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
   "data-testid"?: string;
+  headerActions?: React.ReactNode;
 }
 
 export default function CodeEditor({
@@ -14,11 +15,13 @@ export default function CodeEditor({
   value,
   onChange,
   "data-testid": testId,
+  headerActions,
 }: CodeEditorProps) {
   return (
     <div className="flex flex-col h-full border border-border rounded-lg overflow-hidden bg-card">
-      <div className="h-12 px-4 flex items-center border-b border-border bg-muted/30">
+      <div className="h-12 px-4 flex items-center justify-between border-b border-border bg-muted/30">
         <span className="text-sm font-medium text-foreground">{title}</span>
+        {headerActions && <div className="flex items-center gap-2">{headerActions}</div>}
       </div>
       <div className="flex-1 overflow-hidden">
         <textarea

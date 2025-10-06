@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ChevronUp, ChevronDown, Check } from "lucide-react";
+import { ChevronUp, ChevronDown, Check, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -207,6 +207,77 @@ export default function CodeEditorPage() {
     setHints((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const formatHTML = () => {
+    try {
+      const lines: string[] = [];
+      let indentLevel = 0;
+      const indentSize = 2;
+      
+      // Parse HTML and process each tag/text node
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlCode, 'text/html');
+      
+      const formatNode = (node: Node, level: number) => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const element = node as Element;
+          const tagName = element.tagName.toLowerCase();
+          const attributes = Array.from(element.attributes)
+            .map(attr => `${attr.name}="${attr.value}"`)
+            .join(' ');
+          
+          const openTag = attributes 
+            ? `<${tagName} ${attributes}>`
+            : `<${tagName}>`;
+          
+          const closeTag = `</${tagName}>`;
+          
+          // Check if it's a self-contained single-line element
+          const hasOnlyText = element.childNodes.length === 1 && 
+                             element.childNodes[0].nodeType === Node.TEXT_NODE;
+          const textContent = hasOnlyText ? element.childNodes[0].textContent?.trim() : '';
+          const isShort = hasOnlyText && textContent && textContent.length < 50;
+          
+          if (isShort) {
+            // Single line for short text content
+            lines.push(' '.repeat(level * indentSize) + openTag + textContent + closeTag);
+          } else {
+            // Multi-line format
+            lines.push(' '.repeat(level * indentSize) + openTag);
+            
+            // Process children
+            element.childNodes.forEach(child => {
+              if (child.nodeType === Node.TEXT_NODE) {
+                const text = child.textContent?.trim();
+                if (text) {
+                  lines.push(' '.repeat((level + 1) * indentSize) + text);
+                }
+              } else if (child.nodeType === Node.ELEMENT_NODE) {
+                formatNode(child, level + 1);
+              }
+            });
+            
+            lines.push(' '.repeat(level * indentSize) + closeTag);
+          }
+        } else if (node.nodeType === Node.TEXT_NODE) {
+          const text = node.textContent?.trim();
+          if (text) {
+            lines.push(' '.repeat(level * indentSize) + text);
+          }
+        }
+      };
+      
+      // Format body children (skip html/body wrapper)
+      if (doc.body && doc.body.childNodes.length > 0) {
+        doc.body.childNodes.forEach(child => formatNode(child, 0));
+      }
+      
+      const formatted = lines.join('\n');
+      setHtmlCode(formatted);
+    } catch (error) {
+      console.error('Error formatting HTML:', error);
+    }
+  };
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Editors Section */}
@@ -281,6 +352,18 @@ export default function CodeEditorPage() {
                   value={htmlCode}
                   onChange={setHtmlCode}
                   data-testid="input-html"
+                  headerActions={
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={formatHTML}
+                      data-testid="button-format-html"
+                      className="h-8 gap-1.5"
+                    >
+                      <Wand2 className="w-3.5 h-3.5" />
+                      <span className="text-xs">Format Code</span>
+                    </Button>
+                  }
                 />
               </div>
             )}
