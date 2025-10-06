@@ -21,6 +21,7 @@ Preferred communication style: Simple, everyday language.
   - 2 editors: Side-by-side grid (2 columns)
   - 3 editors: Three-column grid
 - Updated code editor defaults: Only HTML editor is shown by default (CSS and JS unchecked)
+- Reordered Code Editor windows to match checkbox order: HTML, CSS, JavaScript, Preview
 - Added Preview/Source (HTML) toggle: Users can now switch between viewing the rendered preview or the HTML source code
 - Added Normal/Transformed View toggle switch: Single toggle to switch between original and transformed views
   - Implemented as a toggle switch (Normal on left, Transformed on right)
@@ -33,6 +34,14 @@ Preferred communication style: Simple, everyday language.
   - Shows green success message "No accessibility issues found" when all checks pass
   - Fixed issues display smooth animation: turn green with checkmark icon (1s transition), then auto-remove after 3s
   - Each issue has unique ID for accurate fix detection
+- **Configuration Panel for Custom Field Mappings**: 
+  - New "Configure Layout" button on Transform page (enabled when a pattern is selected)
+  - Drag-and-drop interface to customize how table columns map to mobile card sections
+  - Four configurable zones: Header, Primary Content, Secondary Content, Footer
+  - Supports reordering fields within zones
+  - Field mappings persist and apply immediately to transformations
+  - Visual mobile card layout template shows structure
+  - Works with Card List, Details/Summary, and Two-Column Cards patterns
 
 ## System Architecture
 
