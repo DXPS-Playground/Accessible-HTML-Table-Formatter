@@ -1,0 +1,121 @@
+# Accessible Table-to-Card Playground
+
+## Overview
+
+A single-page developer playground for testing and comparing responsive table transformation patterns at mobile breakpoints (≤600px). The tool helps developers convert HTML tables into mobile-friendly layouts while preserving WCAG 2.1 AA accessibility compliance and screen reader semantics. Similar to JSFiddle or CodePen, it provides live code editing with dual preview modes—one showing normal rendering and another displaying mobile-optimized transformations.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Technology Stack:**
+- React 18 with TypeScript (no build framework, uses Vite for bundling)
+- Wouter for client-side routing
+- TanStack Query v5 for server state management
+- Tailwind CSS with custom design system
+- Radix UI components for accessible primitives
+- shadcn/ui component library (New York style variant)
+
+**Design System:**
+- Developer tool-focused UI pattern (inspired by VSCode, Chrome DevTools, Linear)
+- Dark mode primary with light mode support
+- Custom color palette based on HSL values with CSS variables
+- Typography: Inter for UI text, JetBrains Mono for code
+- Accessibility-first approach with WCAG 2.1 AA compliance
+
+**Core UI Components:**
+- **CodeEditor**: Plain textarea-based editors for HTML, CSS, JavaScript (no syntax highlighting library by default)
+- **PreviewFrame**: Iframe-based live preview rendering with configurable max-width
+- **PatternSelector**: Dropdown for selecting mobile transformation patterns
+- **HelpPanel**: Collapsible accessibility guidance sidebar
+- **LiveRegion**: ARIA live region for screen reader announcements
+- **AccessibilityHint**: Visual warnings for accessibility issues
+
+**State Management:**
+- Local component state for editor content and UI controls
+- No global state management library
+- Query client for potential API interactions (configured but minimal usage)
+
+**Mobile Transformation Patterns:**
+1. CSS Stacked (preserves table semantics with responsive CSS)
+2. Card List (DOM transformation)
+3. Details/Summary (collapsible rows)
+4. Accordion Rows
+5. Horizontal Scroll with sticky columns
+6. Two-Column Cards
+7. Gallery + Facts
+
+**Key Features:**
+- Three-editor layout (HTML, CSS, JS)
+- Dual preview system: Normal and Responsive (≤600px)
+- Non-destructive transformations (never modifies source code)
+- Auto-labeling: Derives `data-label` attributes from `<th>` headers for CSS-based stacking
+- Multi-table support on single page
+- Theme toggle (dark/light mode)
+
+### Backend Architecture
+
+**Technology Stack:**
+- Express.js server
+- Node.js runtime with ES modules
+- Vite middleware for development HMR
+
+**Server Structure:**
+- Minimal API surface (routes in `server/routes.ts`)
+- Custom request/response logging middleware
+- Development-only Vite integration with middleware mode
+- Production static file serving
+
+**Storage Layer:**
+- In-memory storage implementation (`MemStorage`)
+- Interface-based design (`IStorage`) for future database swapping
+- Basic user CRUD operations (currently unused by application)
+- Prepared for Drizzle ORM integration with PostgreSQL
+
+**Session Management:**
+- Express session configuration present but not actively used
+- Connect-pg-simple for PostgreSQL session store (configured but dormant)
+
+### External Dependencies
+
+**UI Component Libraries:**
+- Radix UI: Headless accessible components (accordion, dialog, dropdown, select, tabs, toast, tooltip, etc.)
+- shadcn/ui: Pre-styled component patterns built on Radix
+- Lucide React: Icon library
+- CMDK: Command palette component
+- Embla Carousel: Carousel functionality
+- Vaul: Drawer component
+
+**Utility Libraries:**
+- class-variance-authority: CSS variant management
+- clsx + tailwind-merge: Conditional className handling
+- date-fns: Date formatting and manipulation
+- react-hook-form + zod: Form validation (via @hookform/resolvers)
+
+**Build Tools:**
+- Vite: Development server and production bundler
+- esbuild: Server-side bundling
+- TypeScript: Type checking (noEmit mode)
+- PostCSS with Tailwind CSS and Autoprefixer
+
+**Database (Configured but Inactive):**
+- Drizzle ORM: Type-safe database toolkit
+- @neondatabase/serverless: Neon serverless PostgreSQL driver
+- drizzle-zod: Schema validation integration
+- Database schema defined in `shared/schema.ts` (users table only)
+
+**Development Tools:**
+- @replit/vite-plugin-runtime-error-modal: Runtime error overlay
+- @replit/vite-plugin-cartographer: Replit-specific dev tooling
+- @replit/vite-plugin-dev-banner: Development banner
+
+**Notable Architectural Decisions:**
+1. **No framework lock-in**: Vanilla React with minimal abstractions for maximum control
+2. **Iframe isolation**: Preview rendering isolated from main application for security and style encapsulation
+3. **Non-destructive transforms**: Original code never modified; transformations applied only to preview layer
+4. **Accessibility as primary feature**: Not an afterthought; hints and live regions are core UI elements
+5. **Developer-first UX**: Professional tooling aesthetic over consumer-friendly design
