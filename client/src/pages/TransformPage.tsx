@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Download, Copy, Check, Code2, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -102,12 +102,11 @@ export default function TransformPage() {
   
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
   
-  const [selectedDevice, setSelectedDevice] = useState("iPhone 12 Pro");
+  const [selectedDevice, setSelectedDevice] = useState("Custom 600px");
   const [zoom, setZoom] = useState(100);
-  const [isRotated, setIsRotated] = useState(false);
   
   const [viewMode, setViewMode] = useState<"preview" | "source">("preview");
-  const [contentMode, setContentMode] = useState<"normal" | "transformed">("normal");
+  const [isDesktopView, setIsDesktopView] = useState(false);
 
   // Load from localStorage
   useEffect(() => {
@@ -219,12 +218,10 @@ export default function TransformPage() {
     }
   };
 
-  const getDeviceDimensions = () => {
+  const getDeviceWidth = () => {
+    if (isDesktopView) return undefined; // 100% width
     const device = devicePresets.find((d) => d.name === selectedDevice);
-    if (!device) return { width: 390, height: 844 };
-    return isRotated
-      ? { width: device.height, height: device.width }
-      : { width: device.width, height: device.height };
+    return device ? device.width : 600;
   };
 
   return (
@@ -235,10 +232,7 @@ export default function TransformPage() {
         onDeviceChange={setSelectedDevice}
         zoom={zoom}
         onZoomChange={setZoom}
-        isRotated={isRotated}
-        onRotateToggle={() => setIsRotated(!isRotated)}
-        currentWidth={getDeviceDimensions().width}
-        currentHeight={getDeviceDimensions().height}
+        currentWidth={getDeviceWidth() || 0}
       />
 
       {/* Controls */}
@@ -272,18 +266,15 @@ export default function TransformPage() {
       {/* View Controls */}
       <div className="h-14 px-4 flex items-center justify-between border-b border-border bg-muted/10">
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3 px-3 py-2 border border-border rounded-md bg-background">
-            <Label htmlFor="view-toggle" className="text-sm font-medium">
-              Normal
-            </Label>
-            <Switch
-              id="view-toggle"
-              checked={contentMode === "transformed"}
-              onCheckedChange={(checked) => setContentMode(checked ? "transformed" : "normal")}
-              data-testid="switch-view-mode"
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="desktop-view"
+              checked={isDesktopView}
+              onCheckedChange={(checked) => setIsDesktopView(checked as boolean)}
+              data-testid="checkbox-desktop-view"
             />
-            <Label htmlFor="view-toggle" className="text-sm font-medium">
-              Transformed
+            <Label htmlFor="desktop-view" className="text-sm font-medium cursor-pointer">
+              Desktop View (100% width)
             </Label>
           </div>
         </div>
@@ -315,12 +306,11 @@ export default function TransformPage() {
       <div className="flex-1 overflow-hidden">
         {viewMode === "preview" ? (
           <PreviewFrame
-            title={`Device Preview - ${selectedDevice}`}
-            html={contentMode === "normal" ? htmlCode : preview.html}
-            css={contentMode === "normal" ? cssCode : preview.css}
-            js={contentMode === "normal" ? jsCode : preview.js}
-            width={getDeviceDimensions().width}
-            height={getDeviceDimensions().height}
+            title={isDesktopView ? "Desktop Preview" : `Device Preview - ${selectedDevice}`}
+            html={preview.html}
+            css={preview.css}
+            js={preview.js}
+            width={getDeviceWidth()}
             zoom={zoom}
             showDot={false}
             data-testid="preview-device"
@@ -333,7 +323,7 @@ export default function TransformPage() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopy(contentMode === "normal" ? htmlCode : preview.html, "HTML Source")}
+                  onClick={() => handleCopy(preview.html, "HTML Source")}
                   data-testid="button-copy-source"
                   className="gap-2"
                 >
@@ -352,7 +342,7 @@ export default function TransformPage() {
               </div>
               <div className="border rounded-lg bg-muted/20 p-4">
                 <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
-                  {contentMode === "normal" ? htmlCode : preview.html}
+                  {preview.html}
                 </pre>
               </div>
             </div>

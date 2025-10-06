@@ -81,7 +81,7 @@ export default function PreviewFrame({
         <div
           style={{
             width: width ? `${width}px` : maxWidth || "100%",
-            height: height ? `${height}px` : "600px",
+            minHeight: "600px",
             transform: `scale(${zoom / 100})`,
             transformOrigin: "top center",
             transition: "transform 0.2s ease",
@@ -93,6 +93,7 @@ export default function PreviewFrame({
             srcDoc={srcDoc}
             className="w-full h-full border-2 border-border rounded-lg bg-white"
             sandbox="allow-scripts"
+            style={{ minHeight: "600px" }}
           />
         </div>
       </div>
