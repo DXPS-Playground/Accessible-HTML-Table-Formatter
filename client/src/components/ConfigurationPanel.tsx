@@ -92,7 +92,6 @@ export default function ConfigurationPanel({
 
   const handleApply = () => {
     onMappingChange(mapping);
-    onClose();
   };
 
   const handleReset = () => {
