@@ -306,17 +306,6 @@ export default function TransformPage() {
       return;
     }
     
-    // Check if current pattern supports custom mapping
-    const supportsMapping = ["card-list"].includes(selectedPattern);
-    if (!supportsMapping) {
-      toast({
-        title: "Pattern doesn't support custom layout",
-        description: "Custom field mapping currently only works with the Card List pattern. Please select Card List first, then click Configure Layout.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
     setIsConfigOpen(true);
   };
 
@@ -372,7 +361,8 @@ export default function TransformPage() {
                   variant="outline"
                   data-testid="button-configure"
                   className="gap-2"
-                  disabled={selectedPattern === "none"}
+                  disabled={selectedPattern !== "card-list"}
+                  title={selectedPattern !== "card-list" ? "Only available for Card List pattern" : "Configure field layout"}
                 >
                   <Settings className="w-4 h-4" />
                   Configure Layout
