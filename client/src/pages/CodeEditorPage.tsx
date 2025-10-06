@@ -85,6 +85,7 @@ export default function CodeEditorPage() {
   const [showHtmlEditor, setShowHtmlEditor] = useState(true);
   const [showCssEditor, setShowCssEditor] = useState(false);
   const [showJsEditor, setShowJsEditor] = useState(false);
+  const [isHintsExpanded, setIsHintsExpanded] = useState(true);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -249,17 +250,40 @@ export default function CodeEditorPage() {
         )}
       </div>
 
-      {/* Accessibility Hints */}
+      {/* Accessibility Issues */}
       {hints.length > 0 && (
-        <div className="px-4 py-2 space-y-2 border-b border-border bg-muted/10">
-          {hints.map((hint, index) => (
-            <AccessibilityHint
-              key={index}
-              message={hint}
-              onClose={() => removeHint(index)}
-              data-testid={`hint-${index}`}
-            />
-          ))}
+        <div className="border-t border-border bg-muted/10">
+          <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
+            <span className="text-sm font-medium text-foreground">
+              Accessibility Issues ({hints.length})
+            </span>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setIsHintsExpanded(!isHintsExpanded)}
+              data-testid="button-toggle-hints"
+              aria-label={isHintsExpanded ? "Collapse issues" : "Expand issues"}
+              aria-expanded={isHintsExpanded}
+            >
+              {isHintsExpanded ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronUp className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
+          {isHintsExpanded && (
+            <div className="px-4 py-2 space-y-2">
+              {hints.map((hint, index) => (
+                <AccessibilityHint
+                  key={index}
+                  message={hint}
+                  onClose={() => removeHint(index)}
+                  data-testid={`hint-${index}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
