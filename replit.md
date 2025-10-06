@@ -8,6 +8,16 @@ A single-page developer playground for testing and comparing responsive table tr
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+**October 6, 2025:**
+- Updated code editor defaults: Only HTML editor is shown by default (CSS and JS unchecked)
+- Added Preview/Source (HTML) toggle: Users can now switch between viewing the rendered preview or the HTML source code
+- Added Normal/Transformed View toggles: Users can switch between viewing the original table or the transformed version
+  - Implemented as mutually exclusive checkboxes (only one can be selected at a time)
+  - Normal View: Shows original HTML/CSS/JS code
+  - Transformed View: Shows transformed output after applying a mobile pattern
+
 ## System Architecture
 
 ### Frontend Architecture
