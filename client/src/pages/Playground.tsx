@@ -1,0 +1,313 @@
+import { useState, useEffect } from "react";
+import { Play, HelpCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import CodeEditor from "@/components/CodeEditor";
+import PreviewFrame from "@/components/PreviewFrame";
+import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
+import HelpPanel from "@/components/HelpPanel";
+import LiveRegion from "@/components/LiveRegion";
+import AccessibilityHint from "@/components/AccessibilityHint";
+import ThemeToggle from "@/components/ThemeToggle";
+import { applyTransform } from "@/lib/tableTransforms";
+
+const INITIAL_HTML = `<table>
+  <caption>Found Pets Intake List</caption>
+  <thead>
+    <tr>
+      <th scope="col">Animal ID</th>
+      <th scope="col">Breed</th>
+      <th scope="col">Gender</th>
+      <th scope="col">Admission Date</th>
+      <th scope="col">Location Found</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A123456</td>
+      <td>Chow Chow</td>
+      <td>Female</td>
+      <td><time datetime="2016-06-16">06/16/2016</time></td>
+      <td>123 Main Street, Austin TX 78701</td>
+    </tr>
+    <tr>
+      <td>A789012</td>
+      <td>Labrador Retriever</td>
+      <td>Male</td>
+      <td><time datetime="2016-06-18">06/18/2016</time></td>
+      <td>456 Oak Avenue, Austin TX 78702</td>
+    </tr>
+    <tr>
+      <td>A345678</td>
+      <td>Domestic Shorthair</td>
+      <td>Female</td>
+      <td><time datetime="2016-06-20">06/20/2016</time></td>
+      <td>789 Elm Street, Austin TX 78703</td>
+    </tr>
+  </tbody>
+</table>`;
+
+const INITIAL_CSS = `table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+caption {
+  font-weight: bold;
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  text-align: left;
+}
+
+th {
+  background: #f3f4f6;
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  border: 1px solid #d1d5db;
+}
+
+td {
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+}
+
+tr:nth-child(even) {
+  background: #f9fafb;
+}`;
+
+const INITIAL_JS = `// JavaScript for interactive features
+console.log('Preview loaded');`;
+
+export default function Playground() {
+  const [htmlCode, setHtmlCode] = useState(INITIAL_HTML);
+  const [cssCode, setCssCode] = useState(INITIAL_CSS);
+  const [jsCode, setJsCode] = useState(INITIAL_JS);
+  
+  const [normalPreview, setNormalPreview] = useState({ html: "", css: "", js: "" });
+  const [responsivePreview, setResponsivePreview] = useState({ html: "", css: "", js: "" });
+  
+  const [selectedPattern, setSelectedPattern] = useState<MobilePattern>("none");
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [liveMessage, setLiveMessage] = useState("");
+  const [liveMessageType, setLiveMessageType] = useState<"success" | "warning" | "error" | "info">("info");
+  
+  const [hints, setHints] = useState<string[]>([]);
+
+  useEffect(() => {
+    handleRun();
+  }, []);
+
+  const handleRun = () => {
+    setNormalPreview({ html: htmlCode, css: cssCode, js: jsCode });
+    setResponsivePreview({ html: htmlCode, css: cssCode, js: jsCode });
+    setSelectedPattern("none");
+    
+    checkAccessibility(htmlCode);
+    
+    setLiveMessage("Previews updated. Ready to apply mobile transforms.");
+    setLiveMessageType("info");
+  };
+
+  const handleTransform = () => {
+    if (selectedPattern === "none") {
+      setLiveMessage("Please select a mobile pattern first.");
+      setLiveMessageType("warning");
+      return;
+    }
+
+    const result = applyTransform(htmlCode, cssCode, selectedPattern);
+    
+    if (result.tableCount === 0) {
+      setLiveMessage("No tables found in HTML. Add a <table> element to use transforms.");
+      setLiveMessageType("error");
+      return;
+    }
+
+    setResponsivePreview({
+      html: result.html,
+      css: result.css,
+      js: jsCode,
+    });
+
+    const patternNames: Record<MobilePattern, string> = {
+      "none": "No Transform",
+      "css-stacked": "CSS Stacked",
+      "card-list": "Card List",
+      "details-summary": "Details/Summary",
+      "accordion-rows": "Accordion Rows",
+      "horizontal-scroll": "Horizontal Scroll + Sticky",
+      "two-column-cards": "Two-Column Cards",
+      "gallery-facts": "Gallery + Facts",
+    };
+
+    setLiveMessage(
+      `Applied '${patternNames[selectedPattern]}' to ${result.tableCount} table${
+        result.tableCount > 1 ? "s" : ""
+      }. ${selectedPattern === "accordion-rows" ? "Use arrow keys to navigate accordion items." : "Press Tab to navigate the transformed content."}`
+    );
+    setLiveMessageType("success");
+  };
+
+  const checkAccessibility = (html: string) => {
+    const newHints: string[] = [];
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+    
+    const tables = doc.querySelectorAll("table");
+    tables.forEach((table, index) => {
+      if (!table.querySelector("caption")) {
+        newHints.push(`Table ${index + 1}: Missing <caption> element. Add a caption to describe the table purpose.`);
+      }
+      
+      const ths = table.querySelectorAll("th");
+      let hasScope = false;
+      ths.forEach((th) => {
+        if (th.hasAttribute("scope")) hasScope = true;
+      });
+      if (ths.length > 0 && !hasScope) {
+        newHints.push(`Table ${index + 1}: Missing scope attributes. Add scope="col" or scope="row" to <th> elements.`);
+      }
+      
+      const imgs = table.querySelectorAll("img");
+      imgs.forEach((img, imgIndex) => {
+        if (!img.hasAttribute("alt")) {
+          newHints.push(`Table ${index + 1}, Image ${imgIndex + 1}: Missing alt text. Add descriptive alt attribute.`);
+        }
+      });
+    });
+    
+    setHints(newHints);
+  };
+
+  const removeHint = (index: number) => {
+    setHints((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div className="h-screen flex flex-col bg-background">
+      {/* Top Bar */}
+      <header className="h-16 px-6 flex items-center justify-between border-b border-border bg-card">
+        <h1 className="text-xl font-semibold text-foreground">
+          Accessible Table-to-Card Playground
+        </h1>
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={handleRun}
+            data-testid="button-run"
+            className="gap-2"
+          >
+            <Play className="w-4 h-4" />
+            Run
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={() => setIsHelpOpen(!isHelpOpen)}
+            data-testid="button-help"
+            aria-label="Toggle help panel"
+          >
+            <HelpCircle className="w-5 h-5" />
+          </Button>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* Editors */}
+          <div className="h-80 grid grid-cols-3 gap-4 p-4 border-b border-border">
+            <CodeEditor
+              title="HTML"
+              language="html"
+              value={htmlCode}
+              onChange={setHtmlCode}
+              data-testid="input-html"
+            />
+            <CodeEditor
+              title="CSS"
+              language="css"
+              value={cssCode}
+              onChange={setCssCode}
+              data-testid="input-css"
+            />
+            <CodeEditor
+              title="JavaScript"
+              language="javascript"
+              value={jsCode}
+              onChange={setJsCode}
+              data-testid="input-javascript"
+            />
+          </div>
+
+          {/* Accessibility Hints */}
+          {hints.length > 0 && (
+            <div className="px-4 py-2 space-y-2 border-b border-border bg-muted/10">
+              {hints.map((hint, index) => (
+                <AccessibilityHint
+                  key={index}
+                  message={hint}
+                  onClose={() => removeHint(index)}
+                  data-testid={`hint-${index}`}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Controls */}
+          <div className="h-20 px-4 flex items-center gap-4 border-b border-border bg-muted/10">
+            <label className="text-sm font-medium text-foreground">
+              Mobile Pattern:
+            </label>
+            <PatternSelector
+              value={selectedPattern}
+              onChange={setSelectedPattern}
+              data-testid="select-pattern"
+            />
+            <Button
+              onClick={handleTransform}
+              variant="default"
+              data-testid="button-transform"
+            >
+              Transform
+            </Button>
+            <div className="flex-1" />
+            <div className="text-xs text-muted-foreground">
+              Responsive preview: ≤600px
+            </div>
+          </div>
+
+          {/* Previews */}
+          <div className="flex-1 grid grid-cols-2 gap-4 p-4 overflow-hidden">
+            <PreviewFrame
+              title="Normal Preview"
+              html={normalPreview.html}
+              css={normalPreview.css}
+              js={normalPreview.js}
+              showDot={true}
+              dotColor="blue"
+              data-testid="preview-normal"
+            />
+            <PreviewFrame
+              title="Responsive Alternative (≤600px)"
+              html={responsivePreview.html}
+              css={responsivePreview.css}
+              js={responsivePreview.js}
+              maxWidth="600px"
+              showDot={true}
+              dotColor="orange"
+              data-testid="preview-responsive"
+            />
+          </div>
+
+          {/* Live Region */}
+          <LiveRegion message={liveMessage} type={liveMessageType} />
+        </div>
+
+        {/* Help Panel */}
+        <HelpPanel isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
+      </div>
+    </div>
+  );
+}
