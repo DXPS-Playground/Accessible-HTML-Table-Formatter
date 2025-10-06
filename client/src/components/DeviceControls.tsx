@@ -21,11 +21,11 @@ export const devicePresets: DevicePreset[] = [
   { name: "iPhone 14 Pro Max", width: 430, height: 932, category: "mobile" },
   { name: "Pixel 5", width: 393, height: 851, category: "mobile" },
   { name: "Samsung Galaxy S20", width: 360, height: 800, category: "mobile" },
-  { name: "Custom 600px", width: 600, height: 800, category: "custom" },
+  { name: "600px", width: 600, height: 800, category: "custom" },
 ];
 
-// Filter to only show devices with width < 600px
-export const filteredDevicePresets = devicePresets.filter(d => d.width < 600);
+// Filter to only show devices with width <= 600px
+export const filteredDevicePresets = devicePresets.filter(d => d.width <= 600);
 
 interface DeviceControlsProps {
   selectedDevice: string;

@@ -102,7 +102,7 @@ export default function TransformPage() {
   
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
   
-  const [selectedDevice, setSelectedDevice] = useState("Custom 600px");
+  const [selectedDevice, setSelectedDevice] = useState("600px");
   const [zoom, setZoom] = useState(100);
   
   const [viewMode, setViewMode] = useState<"preview" | "source">("preview");
