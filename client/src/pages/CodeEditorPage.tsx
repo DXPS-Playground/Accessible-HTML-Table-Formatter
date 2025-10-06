@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ChevronUp, ChevronDown, Check, Wand2 } from "lucide-react";
+import { ChevronUp, ChevronDown, Check, Wand2, ScanEye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -399,20 +399,33 @@ export default function CodeEditorPage() {
           <span className="text-sm font-medium text-foreground">
             Accessibility Issues ({hints.length}): {hints.length > 0 ? `Missing ${getIssueSummary()}` : 'All fixed!'}
           </span>
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setIsHintsExpanded(!isHintsExpanded)}
-            data-testid="button-toggle-hints"
-            aria-label={isHintsExpanded ? "Collapse issues" : "Expand issues"}
-            aria-expanded={isHintsExpanded}
-          >
-            {isHintsExpanded ? (
-              <ChevronDown className="w-4 h-4" />
-            ) : (
-              <ChevronUp className="w-4 h-4" />
-            )}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => checkAccessibility(htmlCode)}
+              data-testid="button-check-accessibility"
+              className="h-8 gap-1.5"
+              aria-label="Check accessibility"
+            >
+              <ScanEye className="w-3.5 h-3.5" />
+              <span className="text-xs">Check Accessibility</span>
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setIsHintsExpanded(!isHintsExpanded)}
+              data-testid="button-toggle-hints"
+              aria-label={isHintsExpanded ? "Collapse issues" : "Expand issues"}
+              aria-expanded={isHintsExpanded}
+            >
+              {isHintsExpanded ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronUp className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
         </div>
         {isHintsExpanded && (
           <div className="max-h-96 overflow-y-auto px-4 py-2 space-y-2">
