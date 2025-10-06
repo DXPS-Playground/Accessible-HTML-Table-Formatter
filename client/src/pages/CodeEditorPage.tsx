@@ -316,24 +316,22 @@ export default function CodeEditorPage() {
           <span className="text-sm font-medium text-foreground">
             Accessibility Issues ({hints.length}): {hints.length > 0 ? `Missing ${getIssueSummary()}` : 'All fixed!'}
           </span>
-          {(hints.length > 0 || fixedHints.length > 0) && (
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => setIsHintsExpanded(!isHintsExpanded)}
-              data-testid="button-toggle-hints"
-              aria-label={isHintsExpanded ? "Collapse issues" : "Expand issues"}
-              aria-expanded={isHintsExpanded}
-            >
-              {isHintsExpanded ? (
-                <ChevronDown className="w-4 h-4" />
-              ) : (
-                <ChevronUp className="w-4 h-4" />
-              )}
-            </Button>
-          )}
+          <Button
+            size="icon"
+            variant="ghost"
+            onClick={() => setIsHintsExpanded(!isHintsExpanded)}
+            data-testid="button-toggle-hints"
+            aria-label={isHintsExpanded ? "Collapse issues" : "Expand issues"}
+            aria-expanded={isHintsExpanded}
+          >
+            {isHintsExpanded ? (
+              <ChevronDown className="w-4 h-4" />
+            ) : (
+              <ChevronUp className="w-4 h-4" />
+            )}
+          </Button>
         </div>
-        {isHintsExpanded && (hints.length > 0 || fixedHints.length > 0) && (
+        {isHintsExpanded && (
           <div className="max-h-96 overflow-y-auto px-4 py-2 space-y-2">
             {hints.map((hint, index) => (
               <AccessibilityHint
@@ -350,15 +348,15 @@ export default function CodeEditorPage() {
                 data-testid={`hint-fixed-${index}`}
               />
             ))}
-          </div>
-        )}
-        {hints.length === 0 && fixedHints.length === 0 && (
-          <div className="px-4 py-6 text-center" data-testid="text-no-issues">
-            <div className="inline-flex items-center gap-2 text-green-500">
-              <Check className="w-5 h-5" />
-              <span className="text-sm font-medium">No accessibility issues found</span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">Your table markup follows accessibility best practices</p>
+            {hints.length === 0 && fixedHints.length === 0 && (
+              <div className="py-4 text-center" data-testid="text-no-issues">
+                <div className="inline-flex items-center gap-2 text-green-500">
+                  <Check className="w-5 h-5" />
+                  <span className="text-sm font-medium">No accessibility issues found</span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Your table markup follows accessibility best practices</p>
+              </div>
+            )}
           </div>
         )}
       </div>
