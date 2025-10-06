@@ -114,6 +114,7 @@ export default function CodeEditorPage() {
 
   const checkAccessibility = (html: string) => {
     const newHints: string[] = [];
+    const issueTypes = new Set<string>();
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
     
@@ -121,6 +122,7 @@ export default function CodeEditorPage() {
     tables.forEach((table, index) => {
       if (!table.querySelector("caption")) {
         newHints.push(`Table ${index + 1}: Missing <caption> element. Add a caption to describe the table purpose.`);
+        issueTypes.add("caption");
       }
       
       const ths = table.querySelectorAll("th");
@@ -130,17 +132,35 @@ export default function CodeEditorPage() {
       });
       if (ths.length > 0 && !hasScope) {
         newHints.push(`Table ${index + 1}: Missing scope attributes. Add scope="col" or scope="row" to <th> elements.`);
+        issueTypes.add("scope");
       }
       
       const imgs = table.querySelectorAll("img");
       imgs.forEach((img, imgIndex) => {
         if (!img.hasAttribute("alt")) {
           newHints.push(`Table ${index + 1}, Image ${imgIndex + 1}: Missing alt text. Add descriptive alt attribute.`);
+          issueTypes.add("alt");
         }
       });
     });
     
     setHints(newHints);
+  };
+
+  const getIssueSummary = () => {
+    const issueTypes = new Set<string>();
+    hints.forEach(hint => {
+      if (hint.includes("caption")) issueTypes.add("caption");
+      if (hint.includes("scope")) issueTypes.add("scope attributes");
+      if (hint.includes("alt")) issueTypes.add("alt text");
+    });
+    
+    if (issueTypes.size === 0) return "";
+    
+    const types = Array.from(issueTypes);
+    if (types.length === 1) return types[0];
+    if (types.length === 2) return `${types[0]}, ${types[1]}`;
+    return types.join(", ");
   };
 
   const removeHint = (index: number) => {
@@ -255,7 +275,7 @@ export default function CodeEditorPage() {
         <div className="border-t border-border bg-muted/10">
           <div className="h-10 px-4 flex items-center justify-between bg-muted/20 border-b border-border">
             <span className="text-sm font-medium text-foreground">
-              Accessibility Issues ({hints.length})
+              Accessibility Issues ({hints.length}): Missing {getIssueSummary()}
             </span>
             <Button
               size="icon"
