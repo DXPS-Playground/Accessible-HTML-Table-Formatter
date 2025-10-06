@@ -111,13 +111,29 @@ export default function TransformPage() {
   // Load from localStorage
   useEffect(() => {
     const loadFromStorage = () => {
-      const savedHtml = localStorage.getItem("playground-html");
-      const savedCss = localStorage.getItem("playground-css");
-      const savedJs = localStorage.getItem("playground-js");
+      const savedHtml = localStorage.getItem("playground-html") || INITIAL_HTML;
+      const savedCss = localStorage.getItem("playground-css") || INITIAL_CSS;
+      const savedJs = localStorage.getItem("playground-js") || INITIAL_JS;
       
-      if (savedHtml !== null) setHtmlCode(savedHtml);
-      if (savedCss !== null) setCssCode(savedCss);
-      if (savedJs !== null) setJsCode(savedJs);
+      setHtmlCode(savedHtml);
+      setCssCode(savedCss);
+      setJsCode(savedJs);
+      
+      // Immediately update preview with loaded code
+      if (!selectedPattern || selectedPattern === "none") {
+        setPreview({ html: savedHtml, css: savedCss, js: savedJs });
+      } else {
+        const result = applyTransform(savedHtml, savedCss, selectedPattern);
+        if (result.tableCount > 0) {
+          setPreview({
+            html: result.html,
+            css: result.css,
+            js: savedJs,
+          });
+        } else {
+          setPreview({ html: savedHtml, css: savedCss, js: savedJs });
+        }
+      }
     };
 
     // Load initially
@@ -142,7 +158,7 @@ export default function TransformPage() {
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("playground-update", handlePlaygroundUpdate);
     };
-  }, []);
+  }, [selectedPattern]);
 
   // Update preview when code changes
   useEffect(() => {
