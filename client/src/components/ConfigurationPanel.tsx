@@ -132,38 +132,39 @@ export default function ConfigurationPanel({
     </div>
   );
 
-  const renderDropZone = (
-    zone: keyof FieldMapping,
-    title: string,
-    description: string,
-    maxFields?: number
-  ) => (
-    <div className="space-y-2">
-      <div>
-        <Label className="text-sm font-semibold">{title}</Label>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
+  const renderDropZone = (zone: keyof FieldMapping) => {
+    const zoneLabels = {
+      header: "HEADER",
+      primary: "PRIMARY",
+      secondary: "SECONDARY",
+      footer: "FOOTER"
+    };
+
+    return (
       <div
         onDragOver={handleDragOver}
         onDrop={() => handleDrop(zone)}
-        className="min-h-24 p-3 border-2 border-dashed border-border rounded-lg bg-muted/20 space-y-2"
+        className="relative min-h-24 p-3 border-2 border-dashed border-border rounded-lg bg-muted/20 space-y-2"
         data-testid={`drop-zone-${zone}`}
       >
-        {mapping[zone].length === 0 ? (
-          <p className="text-xs text-muted-foreground text-center py-4">
-            Drag fields here
-          </p>
-        ) : (
-          mapping[zone].map((field, index) => renderFieldChip(field, zone, index))
-        )}
-        {maxFields && mapping[zone].length >= maxFields && (
-          <p className="text-xs text-warning text-center">
-            Maximum {maxFields} fields
-          </p>
-        )}
+        {/* Background text label */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <span className="text-4xl font-bold text-muted-foreground/10 select-none">
+            {zoneLabels[zone]}
+          </span>
+        </div>
+
+        {/* Dragged fields */}
+        <div className="relative z-10 space-y-2">
+          {mapping[zone].length === 0 ? (
+            <div className="min-h-16" />
+          ) : (
+            mapping[zone].map((field, index) => renderFieldChip(field, zone, index))
+          )}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const panelContent = (
     <>
@@ -208,39 +209,23 @@ export default function ConfigurationPanel({
         <div className="p-4">
           <div className="flex gap-4">
             {/* Mobile Card Layout - Left Side */}
-            <div className="flex-1 space-y-4">
-              <div className="border border-border rounded-lg p-4 bg-card space-y-4">
-                <h3 className="text-sm font-semibold text-center mb-4">
+            <div className="flex-1 space-y-3">
+              <div className="border border-border rounded-lg p-4 bg-card space-y-3">
+                <h3 className="text-sm font-semibold text-center mb-2">
                   Mobile Card Layout
                 </h3>
 
                 {/* Header Zone */}
-                {renderDropZone(
-                  "header",
-                  "Header",
-                  "Primary information shown at the top (1-2 fields recommended)"
-                )}
+                {renderDropZone("header")}
 
                 {/* Primary Content Zone */}
-                {renderDropZone(
-                  "primary",
-                  "Primary Content",
-                  "Main details displayed prominently"
-                )}
+                {renderDropZone("primary")}
 
                 {/* Secondary Content Zone */}
-                {renderDropZone(
-                  "secondary",
-                  "Secondary Content",
-                  "Additional information shown below primary content"
-                )}
+                {renderDropZone("secondary")}
 
                 {/* Footer Zone */}
-                {renderDropZone(
-                  "footer",
-                  "Footer",
-                  "Metadata or less important information at the bottom"
-                )}
+                {renderDropZone("footer")}
               </div>
             </div>
 
