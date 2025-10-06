@@ -386,9 +386,9 @@ export default function CodeEditorPage() {
         </div>
         {!isEditorsCollapsed && (
           <div className="h-[calc(100%-2.5rem)] gap-4 p-4 flex">
-            {/* HTML Editor and Preview Side by Side */}
+            {/* HTML Editor */}
             {showHtmlEditor && (
-              <div className={showPreview ? 'w-1/2 h-full' : 'flex-1 h-full'}>
+              <div className="flex-1 h-full">
                 <CodeEditor
                   title="HTML"
                   language="html"
@@ -412,22 +412,9 @@ export default function CodeEditorPage() {
               </div>
             )}
             
-            {/* Preview */}
-            {showPreview && (
-              <div className="w-1/2 h-full">
-                <PreviewFrame
-                  title="Preview"
-                  html={previewHtml}
-                  css={previewCss}
-                  js={previewJs}
-                  data-testid="preview-frame"
-                />
-              </div>
-            )}
-            
-            {/* CSS and JS Editors */}
+            {/* CSS Editor */}
             {showCssEditor && (
-              <div className={showHtmlEditor || showPreview ? 'w-1/2 h-full' : 'flex-1 h-full'}>
+              <div className="flex-1 h-full">
                 <CodeEditor
                   title="CSS"
                   language="css"
@@ -437,14 +424,29 @@ export default function CodeEditorPage() {
                 />
               </div>
             )}
+            
+            {/* JavaScript Editor */}
             {showJsEditor && (
-              <div className={showHtmlEditor || showPreview || showCssEditor ? 'w-1/2 h-full' : 'flex-1 h-full'}>
+              <div className="flex-1 h-full">
                 <CodeEditor
                   title="JavaScript"
                   language="javascript"
                   value={jsCode}
                   onChange={setJsCode}
                   data-testid="input-javascript"
+                />
+              </div>
+            )}
+            
+            {/* Preview */}
+            {showPreview && (
+              <div className="flex-1 h-full">
+                <PreviewFrame
+                  title="Preview"
+                  html={previewHtml}
+                  css={previewCss}
+                  js={previewJs}
+                  data-testid="preview-frame"
                 />
               </div>
             )}
