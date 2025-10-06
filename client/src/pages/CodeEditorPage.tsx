@@ -3,6 +3,7 @@ import { ChevronUp, ChevronDown, Check, Wand2, ScanEye, Play } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import CodeEditor from "@/components/CodeEditor";
 import PreviewFrame from "@/components/PreviewFrame";
 import AccessibilityHint, { AccessibilityIssue } from "@/components/AccessibilityHint";
@@ -385,71 +386,88 @@ export default function CodeEditorPage() {
           </div>
         </div>
         {!isEditorsCollapsed && (
-          <div className="h-[calc(100%-2.5rem)] gap-4 p-4 flex">
-            {/* HTML Editor */}
-            {showHtmlEditor && (
-              <div className="flex-1 h-full">
-                <CodeEditor
-                  title="HTML"
-                  language="html"
-                  value={htmlCode}
-                  onChange={setHtmlCode}
-                  data-testid="input-html"
-                  headerActions={
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={formatHTML}
-                      data-testid="button-format-html"
-                      className="h-8 gap-1.5"
-                    >
-                      <Wand2 className="w-3.5 h-3.5" />
-                      <span className="text-xs">Format Code</span>
-                    </Button>
-                  }
-                />
-              </div>
-            )}
-            
-            {/* CSS Editor */}
-            {showCssEditor && (
-              <div className="flex-1 h-full">
-                <CodeEditor
-                  title="CSS"
-                  language="css"
-                  value={cssCode}
-                  onChange={setCssCode}
-                  data-testid="input-css"
-                />
-              </div>
-            )}
-            
-            {/* JavaScript Editor */}
-            {showJsEditor && (
-              <div className="flex-1 h-full">
-                <CodeEditor
-                  title="JavaScript"
-                  language="javascript"
-                  value={jsCode}
-                  onChange={setJsCode}
-                  data-testid="input-javascript"
-                />
-              </div>
-            )}
-            
-            {/* Preview */}
-            {showPreview && (
-              <div className="flex-1 h-full">
-                <PreviewFrame
-                  title="Preview"
-                  html={previewHtml}
-                  css={previewCss}
-                  js={previewJs}
-                  data-testid="preview-frame"
-                />
-              </div>
-            )}
+          <div className="h-[calc(100%-2.5rem)] p-4">
+            <PanelGroup direction="horizontal" className="h-full gap-4">
+              {/* HTML Editor */}
+              {showHtmlEditor && (
+                <>
+                  <Panel defaultSize={25} minSize={15}>
+                    <CodeEditor
+                      title="HTML"
+                      language="html"
+                      value={htmlCode}
+                      onChange={setHtmlCode}
+                      data-testid="input-html"
+                      headerActions={
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={formatHTML}
+                          data-testid="button-format-html"
+                          className="h-8 gap-1.5"
+                        >
+                          <Wand2 className="w-3.5 h-3.5" />
+                          <span className="text-xs">Format Code</span>
+                        </Button>
+                      }
+                    />
+                  </Panel>
+                  {(showCssEditor || showJsEditor || showPreview) && (
+                    <PanelResizeHandle className="w-1 bg-border hover:bg-primary/50 transition-colors" />
+                  )}
+                </>
+              )}
+              
+              {/* CSS Editor */}
+              {showCssEditor && (
+                <>
+                  <Panel defaultSize={25} minSize={15}>
+                    <CodeEditor
+                      title="CSS"
+                      language="css"
+                      value={cssCode}
+                      onChange={setCssCode}
+                      data-testid="input-css"
+                    />
+                  </Panel>
+                  {(showJsEditor || showPreview) && (
+                    <PanelResizeHandle className="w-1 bg-border hover:bg-primary/50 transition-colors" />
+                  )}
+                </>
+              )}
+              
+              {/* JavaScript Editor */}
+              {showJsEditor && (
+                <>
+                  <Panel defaultSize={25} minSize={15}>
+                    <CodeEditor
+                      title="JavaScript"
+                      language="javascript"
+                      value={jsCode}
+                      onChange={setJsCode}
+                      data-testid="input-javascript"
+                    />
+                  </Panel>
+                  {showPreview && (
+                    <PanelResizeHandle className="w-1 bg-border hover:bg-primary/50 transition-colors" />
+                  )}
+                </>
+              )}
+              
+              {/* Preview */}
+              {showPreview && (
+                <Panel defaultSize={25} minSize={15}>
+                  <PreviewFrame
+                    title="Preview"
+                    html={previewHtml}
+                    css={previewCss}
+                    js={previewJs}
+                    data-testid="preview-frame"
+                  />
+                </Panel>
+              )}
+            </PanelGroup>
           </div>
         )}
       </div>

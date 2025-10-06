@@ -16,6 +16,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import PreviewFrame from "@/components/PreviewFrame";
 import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
 import DeviceControls, { devicePresets } from "@/components/DeviceControls";
@@ -384,94 +385,176 @@ export default function TransformPage() {
       </Accordion>
 
       {/* Preview and Configuration Panel */}
-      <div className="flex-1 overflow-hidden flex">
-        {/* Preview Section */}
-        <div className={`${isConfigOpen ? 'flex-1' : 'w-full'} overflow-hidden transition-all`}>
-          {viewMode === "preview" ? (
-            <PreviewFrame
-              title={isDesktopView ? "Desktop Preview" : `Device Preview - ${selectedDevice}`}
-              html={preview.html}
-              css={preview.css}
-              js={preview.js}
-              width={getDeviceWidth()}
-              zoom={zoom}
-              showDot={false}
-              data-testid="preview-device"
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-            />
-          ) : (
-            <div className="h-full flex flex-col border border-border rounded-lg overflow-hidden bg-card">
-              <div className="h-10 px-4 flex items-center justify-between border-b border-border bg-muted/20">
-                <span className="text-sm font-medium text-muted-foreground">HTML Source</span>
-                <div className="flex items-center gap-1">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setViewMode("preview")}
-                    data-testid="button-view-preview"
-                    className="h-7 gap-1 px-2"
-                  >
-                    <span className="text-xs">Preview</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="default"
-                    onClick={() => setViewMode("source")}
-                    data-testid="button-view-source"
-                    className="h-7 gap-1 px-2"
-                  >
-                    <span className="text-xs">Source</span>
-                  </Button>
-                </div>
+      <div className="flex-1 overflow-hidden">
+        {isConfigOpen && !isConfigExpanded ? (
+          <PanelGroup direction="horizontal" className="h-full">
+            {/* Preview Section */}
+            <Panel defaultSize={70} minSize={40}>
+              <div className="h-full overflow-hidden">
+                {viewMode === "preview" ? (
+                  <PreviewFrame
+                    title={isDesktopView ? "Desktop Preview" : `Device Preview - ${selectedDevice}`}
+                    html={preview.html}
+                    css={preview.css}
+                    js={preview.js}
+                    width={getDeviceWidth()}
+                    zoom={zoom}
+                    showDot={false}
+                    data-testid="preview-device"
+                    viewMode={viewMode}
+                    onViewModeChange={setViewMode}
+                  />
+                ) : (
+                  <div className="h-full flex flex-col border border-border rounded-lg overflow-hidden bg-card">
+                    <div className="h-10 px-4 flex items-center justify-between border-b border-border bg-muted/20">
+                      <span className="text-sm font-medium text-muted-foreground">HTML Source</span>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setViewMode("preview")}
+                          data-testid="button-view-preview"
+                          className="h-7 gap-1 px-2"
+                        >
+                          <span className="text-xs">Preview</span>
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="default"
+                          onClick={() => setViewMode("source")}
+                          data-testid="button-view-source"
+                          className="h-7 gap-1 px-2"
+                        >
+                          <span className="text-xs">Source</span>
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="flex-1 overflow-auto bg-background p-6">
+                      <div className="max-w-4xl mx-auto">
+                        <div className="flex justify-between items-center mb-4">
+                          <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleCopy(preview.html, "HTML Source")}
+                            data-testid="button-copy-source"
+                            className="gap-2"
+                          >
+                            {copiedSection === "HTML Source" ? (
+                              <>
+                                <Check className="w-4 h-4" />
+                                Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-4 h-4" />
+                                Copy
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                        <div className="border rounded-lg bg-muted/20 p-4">
+                          <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
+                            {preview.html}
+                          </pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="flex-1 overflow-auto bg-background p-6">
-                <div className="max-w-4xl mx-auto">
-                  <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
+            </Panel>
+
+            <PanelResizeHandle className="w-1 bg-border hover:bg-primary/50 transition-colors" />
+
+            {/* Configuration Panel (Side Panel) */}
+            <Panel defaultSize={30} minSize={20} maxSize={60}>
+              <div className="h-full overflow-hidden flex flex-col bg-background">
+                <ConfigurationPanel
+                  isOpen={isConfigOpen}
+                  onClose={handleCloseConfig}
+                  availableFields={parseTableHeaders(htmlCode)}
+                  currentMapping={fieldMapping}
+                  onMappingChange={handleMappingChange}
+                  isExpanded={false}
+                  onExpand={handleExpandConfig}
+                />
+              </div>
+            </Panel>
+          </PanelGroup>
+        ) : (
+          <div className="h-full overflow-hidden">
+            {viewMode === "preview" ? (
+              <PreviewFrame
+                title={isDesktopView ? "Desktop Preview" : `Device Preview - ${selectedDevice}`}
+                html={preview.html}
+                css={preview.css}
+                js={preview.js}
+                width={getDeviceWidth()}
+                zoom={zoom}
+                showDot={false}
+                data-testid="preview-device"
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+              />
+            ) : (
+              <div className="h-full flex flex-col border border-border rounded-lg overflow-hidden bg-card">
+                <div className="h-10 px-4 flex items-center justify-between border-b border-border bg-muted/20">
+                  <span className="text-sm font-medium text-muted-foreground">HTML Source</span>
+                  <div className="flex items-center gap-1">
                     <Button
                       size="sm"
-                      variant="outline"
-                      onClick={() => handleCopy(preview.html, "HTML Source")}
-                      data-testid="button-copy-source"
-                      className="gap-2"
+                      variant="ghost"
+                      onClick={() => setViewMode("preview")}
+                      data-testid="button-view-preview"
+                      className="h-7 gap-1 px-2"
                     >
-                      {copiedSection === "HTML Source" ? (
-                        <>
-                          <Check className="w-4 h-4" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-4 h-4" />
-                          Copy
-                        </>
-                      )}
+                      <span className="text-xs">Preview</span>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="default"
+                      onClick={() => setViewMode("source")}
+                      data-testid="button-view-source"
+                      className="h-7 gap-1 px-2"
+                    >
+                      <span className="text-xs">Source</span>
                     </Button>
                   </div>
-                  <div className="border rounded-lg bg-muted/20 p-4">
-                    <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
-                      {preview.html}
-                    </pre>
+                </div>
+                <div className="flex-1 overflow-auto bg-background p-6">
+                  <div className="max-w-4xl mx-auto">
+                    <div className="flex justify-between items-center mb-4">
+                      <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleCopy(preview.html, "HTML Source")}
+                        data-testid="button-copy-source"
+                        className="gap-2"
+                      >
+                        {copiedSection === "HTML Source" ? (
+                          <>
+                            <Check className="w-4 h-4" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-4 h-4" />
+                            Copy
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                    <div className="border rounded-lg bg-muted/20 p-4">
+                      <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
+                        {preview.html}
+                      </pre>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* Configuration Panel (Side Panel) */}
-        {isConfigOpen && !isConfigExpanded && (
-          <div className="w-96 border-l border-border overflow-hidden flex flex-col bg-background">
-            <ConfigurationPanel
-              isOpen={isConfigOpen}
-              onClose={handleCloseConfig}
-              availableFields={parseTableHeaders(htmlCode)}
-              currentMapping={fieldMapping}
-              onMappingChange={handleMappingChange}
-              isExpanded={false}
-              onExpand={handleExpandConfig}
-            />
+            )}
           </div>
         )}
       </div>
