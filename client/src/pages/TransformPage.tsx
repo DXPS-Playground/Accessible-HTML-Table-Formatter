@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { Download, Copy, Check, Code2, Eye, Settings } from "lucide-react";
+import { Download, Copy, Check, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -10,6 +9,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PreviewFrame from "@/components/PreviewFrame";
 import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
@@ -315,91 +320,68 @@ export default function TransformPage() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      {/* Device Controls */}
-      <DeviceControls
-        selectedDevice={selectedDevice}
-        onDeviceChange={setSelectedDevice}
-        zoom={zoom}
-        onZoomChange={setZoom}
-        currentWidth={getDeviceWidth() || 0}
-      />
-
-      {/* Controls */}
-      <div className="h-20 px-4 flex items-center gap-4 border-b border-border bg-muted/10">
-        <label className="text-sm font-medium text-foreground">
-          Mobile Pattern:
-        </label>
-        <PatternSelector
-          value={selectedPattern}
-          onChange={setSelectedPattern}
-          data-testid="select-pattern"
-        />
-        <Button
-          onClick={handleOpenConfig}
-          variant="outline"
-          data-testid="button-configure"
-          className="gap-2"
-          disabled={selectedPattern === "none"}
-        >
-          <Settings className="w-4 h-4" />
-          Configure Layout
-        </Button>
-        <Button
-          onClick={handleTransform}
-          variant="default"
-          data-testid="button-transform"
-        >
-          Transform
-        </Button>
-        <Button
-          onClick={() => setIsExportOpen(true)}
-          variant="secondary"
-          data-testid="button-export"
-          className="gap-2"
-        >
-          <Download className="w-4 h-4" />
-          Export Code
-        </Button>
-      </div>
-
-      {/* View Controls */}
-      <div className="h-14 px-4 flex items-center justify-between border-b border-border bg-muted/10">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="desktop-view"
-              checked={isDesktopView}
-              onCheckedChange={(checked) => setIsDesktopView(checked as boolean)}
-              data-testid="checkbox-desktop-view"
+      {/* Collapsible Controls */}
+      <Accordion type="multiple" defaultValue={["device-settings", "pattern-settings"]} className="border-b border-border">
+        <AccordionItem value="device-settings">
+          <AccordionTrigger className="px-4 py-3 hover:no-underline">
+            <span className="text-sm font-medium">Device Settings</span>
+          </AccordionTrigger>
+          <AccordionContent>
+            <DeviceControls
+              selectedDevice={selectedDevice}
+              onDeviceChange={setSelectedDevice}
+              zoom={zoom}
+              onZoomChange={setZoom}
+              isDesktopView={isDesktopView}
+              onDesktopViewChange={setIsDesktopView}
             />
-            <Label htmlFor="desktop-view" className="text-sm font-medium cursor-pointer">
-              Desktop View (100% width)
-            </Label>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant={viewMode === "preview" ? "default" : "outline"}
-            onClick={() => setViewMode("preview")}
-            data-testid="button-view-preview"
-            className="gap-2"
-          >
-            <Eye className="w-4 h-4" />
-            Preview
-          </Button>
-          <Button
-            size="sm"
-            variant={viewMode === "source" ? "default" : "outline"}
-            onClick={() => setViewMode("source")}
-            data-testid="button-view-source"
-            className="gap-2"
-          >
-            <Code2 className="w-4 h-4" />
-            Source (HTML)
-          </Button>
-        </div>
-      </div>
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="pattern-settings">
+          <AccordionTrigger className="px-4 py-3 hover:no-underline">
+            <span className="text-sm font-medium">Mobile Pattern Settings</span>
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="px-4 pb-3 flex items-center gap-4">
+              <label className="text-sm font-medium text-foreground">
+                Mobile Pattern:
+              </label>
+              <PatternSelector
+                value={selectedPattern}
+                onChange={setSelectedPattern}
+                data-testid="select-pattern"
+              />
+              <Button
+                onClick={handleOpenConfig}
+                variant="outline"
+                data-testid="button-configure"
+                className="gap-2"
+                disabled={selectedPattern === "none"}
+              >
+                <Settings className="w-4 h-4" />
+                Configure Layout
+              </Button>
+              <Button
+                onClick={handleTransform}
+                variant="default"
+                data-testid="button-transform"
+              >
+                Transform
+              </Button>
+              <Button
+                onClick={() => setIsExportOpen(true)}
+                variant="secondary"
+                data-testid="button-export"
+                className="gap-2"
+              >
+                <Download className="w-4 h-4" />
+                Export Code
+              </Button>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
 
       {/* Preview and Configuration Panel */}
       <div className="flex-1 overflow-hidden flex">
@@ -415,36 +397,63 @@ export default function TransformPage() {
               zoom={zoom}
               showDot={false}
               data-testid="preview-device"
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
             />
           ) : (
-            <div className="h-full overflow-auto bg-card p-6">
-              <div className="max-w-4xl mx-auto">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
+            <div className="h-full flex flex-col border border-border rounded-lg overflow-hidden bg-card">
+              <div className="h-10 px-4 flex items-center justify-between border-b border-border bg-muted/20">
+                <span className="text-sm font-medium text-muted-foreground">HTML Source</span>
+                <div className="flex items-center gap-1">
                   <Button
                     size="sm"
-                    variant="outline"
-                    onClick={() => handleCopy(preview.html, "HTML Source")}
-                    data-testid="button-copy-source"
-                    className="gap-2"
+                    variant="ghost"
+                    onClick={() => setViewMode("preview")}
+                    data-testid="button-view-preview"
+                    className="h-7 gap-1 px-2"
                   >
-                    {copiedSection === "HTML Source" ? (
-                      <>
-                        <Check className="w-4 h-4" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4" />
-                        Copy
-                      </>
-                    )}
+                    <span className="text-xs">Preview</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="default"
+                    onClick={() => setViewMode("source")}
+                    data-testid="button-view-source"
+                    className="h-7 gap-1 px-2"
+                  >
+                    <span className="text-xs">Source</span>
                   </Button>
                 </div>
-                <div className="border rounded-lg bg-muted/20 p-4">
-                  <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
-                    {preview.html}
-                  </pre>
+              </div>
+              <div className="flex-1 overflow-auto bg-background p-6">
+                <div className="max-w-4xl mx-auto">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleCopy(preview.html, "HTML Source")}
+                      data-testid="button-copy-source"
+                      className="gap-2"
+                    >
+                      {copiedSection === "HTML Source" ? (
+                        <>
+                          <Check className="w-4 h-4" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4" />
+                          Copy
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  <div className="border rounded-lg bg-muted/20 p-4">
+                    <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
+                      {preview.html}
+                    </pre>
+                  </div>
                 </div>
               </div>
             </div>

@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export interface DevicePreset {
   name: string;
@@ -32,7 +33,8 @@ interface DeviceControlsProps {
   onDeviceChange: (deviceName: string) => void;
   zoom: number;
   onZoomChange: (zoom: number) => void;
-  currentWidth: number;
+  isDesktopView: boolean;
+  onDesktopViewChange: (checked: boolean) => void;
 }
 
 export default function DeviceControls({
@@ -40,10 +42,23 @@ export default function DeviceControls({
   onDeviceChange,
   zoom,
   onZoomChange,
-  currentWidth,
+  isDesktopView,
+  onDesktopViewChange,
 }: DeviceControlsProps) {
   return (
     <div className="flex items-center gap-4 px-4 py-3 border-b border-border bg-muted/10">
+      <div className="flex items-center gap-2">
+        <Checkbox
+          id="desktop-view"
+          checked={isDesktopView}
+          onCheckedChange={(checked) => onDesktopViewChange(checked as boolean)}
+          data-testid="checkbox-desktop-view"
+        />
+        <Label htmlFor="desktop-view" className="text-sm font-medium cursor-pointer whitespace-nowrap">
+          Desktop View (100%)
+        </Label>
+      </div>
+
       <div className="flex items-center gap-2">
         <Label htmlFor="device-select" className="text-sm font-medium whitespace-nowrap">
           Device:

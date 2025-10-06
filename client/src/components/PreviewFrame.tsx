@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { Eye, Code2 } from "lucide-react";
 
 interface PreviewFrameProps {
   title: string;
@@ -12,6 +14,8 @@ interface PreviewFrameProps {
   showDot?: boolean;
   dotColor?: string;
   "data-testid"?: string;
+  viewMode?: "preview" | "source";
+  onViewModeChange?: (mode: "preview" | "source") => void;
 }
 
 export default function PreviewFrame({
@@ -26,6 +30,8 @@ export default function PreviewFrame({
   showDot = false,
   dotColor = "blue",
   "data-testid": testId,
+  viewMode,
+  onViewModeChange,
 }: PreviewFrameProps) {
   const srcDoc = useMemo(() => {
     return `<!DOCTYPE html>
@@ -71,9 +77,28 @@ export default function PreviewFrame({
           )}
           <span className="text-sm font-medium text-muted-foreground">{title}</span>
         </div>
-        {width && (
-          <div className="px-2 py-0.5 text-xs font-mono text-muted-foreground border border-border rounded bg-background">
-            Width: {width}px
+        {viewMode && onViewModeChange && (
+          <div className="flex items-center gap-1">
+            <Button
+              size="sm"
+              variant={viewMode === "preview" ? "default" : "ghost"}
+              onClick={() => onViewModeChange("preview")}
+              data-testid="button-view-preview"
+              className="h-7 gap-1 px-2"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span className="text-xs">Preview</span>
+            </Button>
+            <Button
+              size="sm"
+              variant={viewMode === "source" ? "default" : "ghost"}
+              onClick={() => onViewModeChange("source")}
+              data-testid="button-view-source"
+              className="h-7 gap-1 px-2"
+            >
+              <Code2 className="w-3.5 h-3.5" />
+              <span className="text-xs">Source</span>
+            </Button>
           </div>
         )}
       </div>
