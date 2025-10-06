@@ -93,7 +93,7 @@ export default function TransformPage() {
   const [cssCode, setCssCode] = useState(INITIAL_CSS);
   const [jsCode, setJsCode] = useState(INITIAL_JS);
   
-  const [preview, setPreview] = useState({ html: "", css: "", js: "" });
+  const [preview, setPreview] = useState({ html: INITIAL_HTML, css: INITIAL_CSS, js: INITIAL_JS });
   
   const [selectedPattern, setSelectedPattern] = useState<MobilePattern>("none");
   const [isExportOpen, setIsExportOpen] = useState(false);
