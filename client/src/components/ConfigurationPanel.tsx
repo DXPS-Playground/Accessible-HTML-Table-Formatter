@@ -203,56 +203,60 @@ export default function ConfigurationPanel({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto space-y-6 p-4">
-        {/* Available Fields */}
-        <div className="space-y-2">
-          <Label className="text-sm font-semibold">Available Fields</Label>
-          <div className="flex flex-wrap gap-2 p-3 border border-border rounded-lg bg-background">
-            {unassignedFields.length === 0 ? (
-              <p className="text-xs text-muted-foreground w-full text-center py-2">
-                All fields assigned
-              </p>
-            ) : (
-              unassignedFields.map((field) =>
-                renderFieldChip(field, "available")
-              )
-            )}
+      <div className="flex-1 overflow-auto p-4">
+        <div className="flex gap-4 h-full">
+          {/* Mobile Card Layout - Left Side */}
+          <div className="flex-1 space-y-4">
+            <div className="border border-border rounded-lg p-4 bg-card space-y-4">
+              <h3 className="text-sm font-semibold text-center mb-4">
+                Mobile Card Layout
+              </h3>
+
+              {/* Header Zone */}
+              {renderDropZone(
+                "header",
+                "Header",
+                "Primary information shown at the top (1-2 fields recommended)"
+              )}
+
+              {/* Primary Content Zone */}
+              {renderDropZone(
+                "primary",
+                "Primary Content",
+                "Main details displayed prominently"
+              )}
+
+              {/* Secondary Content Zone */}
+              {renderDropZone(
+                "secondary",
+                "Secondary Content",
+                "Additional information shown below primary content"
+              )}
+
+              {/* Footer Zone */}
+              {renderDropZone(
+                "footer",
+                "Footer",
+                "Metadata or less important information at the bottom"
+              )}
+            </div>
           </div>
-        </div>
 
-        {/* Mobile Card Preview */}
-        <div className="border border-border rounded-lg p-4 bg-card space-y-4">
-          <h3 className="text-sm font-semibold text-center mb-4">
-            Mobile Card Layout
-          </h3>
-
-          {/* Header Zone */}
-          {renderDropZone(
-            "header",
-            "Header",
-            "Primary information shown at the top (1-2 fields recommended)"
-          )}
-
-          {/* Primary Content Zone */}
-          {renderDropZone(
-            "primary",
-            "Primary Content",
-            "Main details displayed prominently"
-          )}
-
-          {/* Secondary Content Zone */}
-          {renderDropZone(
-            "secondary",
-            "Secondary Content",
-            "Additional information shown below primary content"
-          )}
-
-          {/* Footer Zone */}
-          {renderDropZone(
-            "footer",
-            "Footer",
-            "Metadata or less important information at the bottom"
-          )}
+          {/* Available Fields - Right Side */}
+          <div className="w-64 space-y-2">
+            <Label className="text-sm font-semibold">Available Fields</Label>
+            <div className="flex flex-wrap gap-2 p-3 border border-border rounded-lg bg-background">
+              {unassignedFields.length === 0 ? (
+                <p className="text-xs text-muted-foreground w-full text-center py-2">
+                  All fields assigned
+                </p>
+              ) : (
+                unassignedFields.map((field) =>
+                  renderFieldChip(field, "available")
+                )
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -289,6 +293,12 @@ export default function ConfigurationPanel({
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden flex flex-col" data-testid="dialog-configuration">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Configure Mobile Card Layout</DialogTitle>
+            <DialogDescription>
+              Drag and drop table columns into different sections of the mobile card layout.
+            </DialogDescription>
+          </DialogHeader>
           <div className="flex-1 overflow-hidden flex flex-col">
             {panelContent}
           </div>
