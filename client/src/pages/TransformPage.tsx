@@ -192,8 +192,14 @@ export default function TransformPage() {
     };
   }, []);
 
-  // Update preview when code or mapping changes
+  // Update preview when code, mapping, or view mode changes
   useEffect(() => {
+    // If desktop view is enabled, always show original code
+    if (isDesktopView) {
+      setPreview({ html: htmlCode, css: cssCode, js: jsCode });
+      return;
+    }
+    
     // If no pattern is selected or it's "none", show original code
     if (!selectedPattern || selectedPattern === "none") {
       setPreview({ html: htmlCode, css: cssCode, js: jsCode });
@@ -211,7 +217,7 @@ export default function TransformPage() {
         setPreview({ html: htmlCode, css: cssCode, js: jsCode });
       }
     }
-  }, [htmlCode, cssCode, jsCode, selectedPattern, fieldMapping]);
+  }, [htmlCode, cssCode, jsCode, selectedPattern, fieldMapping, isDesktopView]);
 
   const handleTransform = () => {
     // Load the latest code from localStorage before transforming
