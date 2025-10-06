@@ -106,7 +106,7 @@ export default function CodeEditorPage() {
   const [showCssEditor, setShowCssEditor] = useState(false);
   const [showJsEditor, setShowJsEditor] = useState(false);
   const [isHintsExpanded, setIsHintsExpanded] = useState(true);
-  const [showPreview, setShowPreview] = useState(true);
+  const [showPreview, setShowPreview] = useState(false);
 
   // Check accessibility on initial load
   useEffect(() => {
