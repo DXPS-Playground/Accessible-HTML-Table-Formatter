@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useMemo } from "react";
 
 interface PreviewFrameProps {
   title: string;
@@ -21,47 +21,34 @@ export default function PreviewFrame({
   dotColor = "blue",
   "data-testid": testId,
 }: PreviewFrameProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-
-  useEffect(() => {
-    if (!iframeRef.current) return;
-
-    const iframeDoc = iframeRef.current.contentDocument;
-    if (!iframeDoc) return;
-
-    const content = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <style>
-            body {
-              margin: 16px;
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-              color: #1a1a1a;
-              background: white;
-              line-height: 1.6;
-            }
-            ${css}
-          </style>
-        </head>
-        <body>
-          ${html}
-          <script>
-            try {
-              ${js}
-            } catch (err) {
-              console.error('Preview error:', err);
-            }
-          </script>
-        </body>
-      </html>
-    `;
-
-    iframeDoc.open();
-    iframeDoc.write(content);
-    iframeDoc.close();
+  const content = useMemo(() => {
+    return `<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body {
+        margin: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: #1a1a1a;
+        background: white;
+        line-height: 1.6;
+      }
+      ${css}
+    </style>
+  </head>
+  <body>
+    ${html}
+    <script>
+      try {
+        ${js}
+      } catch (err) {
+        console.error('Preview error:', err);
+      }
+    </script>
+  </body>
+</html>`;
   }, [html, css, js]);
 
   return (
@@ -83,9 +70,9 @@ export default function PreviewFrame({
           style={{ maxWidth: maxWidth || "100%" }}
         >
           <iframe
-            ref={iframeRef}
             data-testid={testId}
             title={title}
+            srcDoc={content}
             className="w-full border-2 border-border rounded-lg bg-white"
             style={{ height: "600px" }}
             sandbox="allow-scripts"
