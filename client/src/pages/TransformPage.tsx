@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Download, Copy, Check, Code2, Eye } from "lucide-react";
+import { Download, Copy, Check, Code2, Eye, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -15,7 +15,9 @@ import PreviewFrame from "@/components/PreviewFrame";
 import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
 import DeviceControls, { devicePresets } from "@/components/DeviceControls";
 import LiveRegion from "@/components/LiveRegion";
+import ConfigurationPanel, { FieldMapping } from "@/components/ConfigurationPanel";
 import { applyTransform } from "@/lib/tableTransforms";
+import { parseTableHeaders } from "@/lib/tableParser";
 import { useToast } from "@/hooks/use-toast";
 
 const INITIAL_HTML = `<table>
@@ -97,10 +99,17 @@ export default function TransformPage() {
   
   const [selectedPattern, setSelectedPattern] = useState<MobilePattern>("none");
   const [isExportOpen, setIsExportOpen] = useState(false);
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [liveMessage, setLiveMessage] = useState("");
   const [liveMessageType, setLiveMessageType] = useState<"success" | "warning" | "error" | "info">("info");
   
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
+  const [fieldMapping, setFieldMapping] = useState<FieldMapping>({
+    header: [],
+    primary: [],
+    secondary: [],
+    footer: [],
+  });
   
   const [selectedDevice, setSelectedDevice] = useState("600px");
   const [zoom, setZoom] = useState(100);
@@ -265,6 +274,28 @@ export default function TransformPage() {
     return device ? device.width : 600;
   };
 
+  const handleOpenConfig = () => {
+    // Parse available fields from current HTML
+    const headers = parseTableHeaders(htmlCode);
+    if (headers.length === 0) {
+      toast({
+        title: "No table found",
+        description: "Add a table with headers to configure field mappings.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setIsConfigOpen(true);
+  };
+
+  const handleMappingChange = (newMapping: FieldMapping) => {
+    setFieldMapping(newMapping);
+    toast({
+      title: "Configuration saved",
+      description: "Field mapping has been updated. Click Transform to apply.",
+    });
+  };
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Device Controls */}
@@ -286,6 +317,16 @@ export default function TransformPage() {
           onChange={setSelectedPattern}
           data-testid="select-pattern"
         />
+        <Button
+          onClick={handleOpenConfig}
+          variant="outline"
+          data-testid="button-configure"
+          className="gap-2"
+          disabled={selectedPattern === "none"}
+        >
+          <Settings className="w-4 h-4" />
+          Configure Layout
+        </Button>
         <Button
           onClick={handleTransform}
           variant="default"
@@ -494,6 +535,15 @@ export default function TransformPage() {
           </Tabs>
         </DialogContent>
       </Dialog>
+
+      {/* Configuration Panel */}
+      <ConfigurationPanel
+        isOpen={isConfigOpen}
+        onClose={() => setIsConfigOpen(false)}
+        availableFields={parseTableHeaders(htmlCode)}
+        currentMapping={fieldMapping}
+        onMappingChange={handleMappingChange}
+      />
     </div>
   );
 }
