@@ -1,5 +1,12 @@
 import { MobilePattern } from "@/components/PatternSelector";
 
+export interface FieldMapping {
+  header: string[];
+  primary: string[];
+  secondary: string[];
+  footer: string[];
+}
+
 export function extractTableHeaders(tableElement: HTMLTableElement): string[] {
   const headers: string[] = [];
   const headerCells = tableElement.querySelectorAll("thead th");
@@ -12,7 +19,8 @@ export function extractTableHeaders(tableElement: HTMLTableElement): string[] {
 export function applyTransform(
   html: string,
   css: string,
-  pattern: MobilePattern
+  pattern: MobilePattern,
+  customMapping?: FieldMapping
 ): { html: string; css: string; tableCount: number } {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
@@ -31,11 +39,11 @@ export function applyTransform(
       transformedHtml = addDataLabels(doc, tables);
       break;
     case "card-list":
-      transformedHtml = applyCardList(doc, tables);
+      transformedHtml = applyCardList(doc, tables, customMapping);
       transformedCss = css + getCardListStyles();
       break;
     case "details-summary":
-      transformedHtml = applyDetailsSummary(doc, tables);
+      transformedHtml = applyDetailsSummary(doc, tables, customMapping);
       transformedCss = css + getDetailsSummaryStyles();
       break;
     case "accordion-rows":
@@ -47,7 +55,7 @@ export function applyTransform(
       transformedCss = css + getHorizontalScrollStyles();
       break;
     case "two-column-cards":
-      transformedHtml = applyTwoColumnCards(doc, tables);
+      transformedHtml = applyTwoColumnCards(doc, tables, customMapping);
       transformedCss = css + getTwoColumnCardsStyles();
       break;
     case "gallery-facts":
@@ -123,7 +131,7 @@ function applyCSSStacked(css: string, tables: NodeListOf<HTMLTableElement>): str
 `;
 }
 
-function applyCardList(doc: Document, tables: NodeListOf<HTMLTableElement>): string {
+function applyCardList(doc: Document, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
   tables.forEach((table) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
@@ -139,25 +147,116 @@ function applyCardList(doc: Document, tables: NodeListOf<HTMLTableElement>): str
       card.id = `card-${rowIndex}`;
       
       const cells = row.querySelectorAll("td");
-      const cardTitle = doc.createElement("h3");
-      cardTitle.className = "card-title";
-      cardTitle.id = `card-title-${rowIndex}`;
-      cardTitle.textContent = cells[0]?.textContent || `Item ${rowIndex + 1}`;
-      card.appendChild(cardTitle);
       
-      const content = doc.createElement("div");
-      content.className = "card-content";
-      content.setAttribute("aria-describedby", `card-title-${rowIndex}`);
+      // Helper to get cell content by header name
+      const getCellByHeader = (headerName: string) => {
+        const headerIndex = headers.indexOf(headerName);
+        return headerIndex >= 0 ? cells[headerIndex]?.textContent || "" : "";
+      };
       
-      cells.forEach((cell, cellIndex) => {
-        if (cellIndex === 0) return;
-        const field = doc.createElement("div");
-        field.className = "card-field";
-        field.innerHTML = `<strong>${headers[cellIndex]}:</strong> ${cell.textContent}`;
-        content.appendChild(field);
-      });
+      // Use custom mapping if provided and any zone has fields
+      const hasCustomMapping = customMapping && (
+        customMapping.header.length > 0 || 
+        customMapping.primary.length > 0 || 
+        customMapping.secondary.length > 0 || 
+        customMapping.footer.length > 0
+      );
       
-      card.appendChild(content);
+      if (hasCustomMapping) {
+        // Header section
+        if (customMapping.header.length > 0) {
+          const headerSection = doc.createElement("div");
+          headerSection.className = "card-header";
+          customMapping.header.forEach((headerName) => {
+            const value = getCellByHeader(headerName);
+            if (value) {
+              const headerItem = doc.createElement("span");
+              headerItem.className = "card-header-item";
+              headerItem.textContent = value;
+              headerSection.appendChild(headerItem);
+            }
+          });
+          if (headerSection.children.length > 0) {
+            card.appendChild(headerSection);
+          }
+        }
+        
+        // Primary content section
+        if (customMapping.primary.length > 0) {
+          const primarySection = doc.createElement("div");
+          primarySection.className = "card-primary";
+          customMapping.primary.forEach((headerName) => {
+            const value = getCellByHeader(headerName);
+            if (value) {
+              const field = doc.createElement("div");
+              field.className = "card-field";
+              field.innerHTML = `<strong>${headerName}:</strong> ${value}`;
+              primarySection.appendChild(field);
+            }
+          });
+          if (primarySection.children.length > 0) {
+            card.appendChild(primarySection);
+          }
+        }
+        
+        // Secondary content section
+        if (customMapping.secondary.length > 0) {
+          const secondarySection = doc.createElement("div");
+          secondarySection.className = "card-secondary";
+          customMapping.secondary.forEach((headerName) => {
+            const value = getCellByHeader(headerName);
+            if (value) {
+              const field = doc.createElement("div");
+              field.className = "card-field";
+              field.innerHTML = `<strong>${headerName}:</strong> ${value}`;
+              secondarySection.appendChild(field);
+            }
+          });
+          if (secondarySection.children.length > 0) {
+            card.appendChild(secondarySection);
+          }
+        }
+        
+        // Footer section
+        if (customMapping.footer.length > 0) {
+          const footerSection = doc.createElement("div");
+          footerSection.className = "card-footer";
+          customMapping.footer.forEach((headerName) => {
+            const value = getCellByHeader(headerName);
+            if (value) {
+              const footerItem = doc.createElement("span");
+              footerItem.className = "card-footer-item";
+              footerItem.textContent = `${headerName}: ${value}`;
+              footerSection.appendChild(footerItem);
+            }
+          });
+          if (footerSection.children.length > 0) {
+            card.appendChild(footerSection);
+          }
+        }
+      } else {
+        // Default behavior: first cell as title, rest as fields
+        const cardTitle = doc.createElement("h3");
+        cardTitle.className = "card-title";
+        cardTitle.id = `card-title-${rowIndex}`;
+        cardTitle.textContent = cells[0]?.textContent || `Item ${rowIndex + 1}`;
+        card.appendChild(cardTitle);
+        
+        const content = doc.createElement("div");
+        content.className = "card-content";
+        content.setAttribute("aria-describedby", `card-title-${rowIndex}`);
+        
+        cells.forEach((cell, cellIndex) => {
+          if (cellIndex === 0) return;
+          const field = doc.createElement("div");
+          field.className = "card-field";
+          field.innerHTML = `<strong>${headers[cellIndex]}:</strong> ${cell.textContent}`;
+          content.appendChild(field);
+        });
+        
+        card.appendChild(content);
+      }
+      
       container.appendChild(card);
     });
     
@@ -195,14 +294,55 @@ function getCardListStyles(): string {
     gap: 0.5rem;
   }
   
+  .card-header {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #e5e7eb;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  
+  .card-header-item {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  
+  .card-primary {
+    margin-bottom: 0.75rem;
+  }
+  
+  .card-secondary {
+    margin-bottom: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #f3f4f6;
+  }
+  
+  .card-footer {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+  
+  .card-footer-item {
+    display: inline-block;
+  }
+  
   .card-field {
     font-size: 0.875rem;
+    margin-bottom: 0.25rem;
   }
 }
 `;
 }
 
-function applyDetailsSummary(doc: Document, tables: NodeListOf<HTMLTableElement>): string {
+function applyDetailsSummary(doc: Document, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
   tables.forEach((table) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");
@@ -483,7 +623,7 @@ function getHorizontalScrollStyles(): string {
 `;
 }
 
-function applyTwoColumnCards(doc: Document, tables: NodeListOf<HTMLTableElement>): string {
+function applyTwoColumnCards(doc: Document, tables: NodeListOf<HTMLTableElement>, customMapping?: FieldMapping): string {
   tables.forEach((table) => {
     const headers = extractTableHeaders(table);
     const rows = table.querySelectorAll("tbody tr");

@@ -9,13 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-export interface FieldMapping {
-  header: string[];
-  primary: string[];
-  secondary: string[];
-  footer: string[];
-}
+import type { FieldMapping } from "@/lib/tableTransforms";
 
 interface ConfigurationPanelProps {
   isOpen: boolean;

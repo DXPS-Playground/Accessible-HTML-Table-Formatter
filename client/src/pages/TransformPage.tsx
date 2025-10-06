@@ -15,8 +15,8 @@ import PreviewFrame from "@/components/PreviewFrame";
 import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
 import DeviceControls, { devicePresets } from "@/components/DeviceControls";
 import LiveRegion from "@/components/LiveRegion";
-import ConfigurationPanel, { FieldMapping } from "@/components/ConfigurationPanel";
-import { applyTransform } from "@/lib/tableTransforms";
+import ConfigurationPanel from "@/components/ConfigurationPanel";
+import { applyTransform, type FieldMapping } from "@/lib/tableTransforms";
 import { parseTableHeaders } from "@/lib/tableParser";
 import { useToast } from "@/hooks/use-toast";
 
@@ -117,11 +117,17 @@ export default function TransformPage() {
   const [viewMode, setViewMode] = useState<"preview" | "source">("preview");
   const [isDesktopView, setIsDesktopView] = useState(false);
 
-  // Keep track of the current pattern with a ref so event handlers always have the latest value
+  // Keep track of the current pattern and mapping with refs so event handlers always have the latest value
   const selectedPatternRef = useRef(selectedPattern);
+  const fieldMappingRef = useRef(fieldMapping);
+  
   useEffect(() => {
     selectedPatternRef.current = selectedPattern;
   }, [selectedPattern]);
+  
+  useEffect(() => {
+    fieldMappingRef.current = fieldMapping;
+  }, [fieldMapping]);
 
   // Load from localStorage
   useEffect(() => {
@@ -134,14 +140,15 @@ export default function TransformPage() {
       setCssCode(savedCss);
       setJsCode(savedJs);
       
-      // Get current pattern from ref to avoid stale closure
+      // Get current pattern and mapping from refs to avoid stale closure
       const currentPattern = selectedPatternRef.current;
+      const currentMapping = fieldMappingRef.current;
       
       // Immediately update preview with loaded code
       if (!currentPattern || currentPattern === "none") {
         setPreview({ html: savedHtml, css: savedCss, js: savedJs });
       } else {
-        const result = applyTransform(savedHtml, savedCss, currentPattern);
+        const result = applyTransform(savedHtml, savedCss, currentPattern, currentMapping);
         if (result.tableCount > 0) {
           setPreview({
             html: result.html,
@@ -178,14 +185,14 @@ export default function TransformPage() {
     };
   }, []);
 
-  // Update preview when code changes
+  // Update preview when code or mapping changes
   useEffect(() => {
     // If no pattern is selected or it's "none", show original code
     if (!selectedPattern || selectedPattern === "none") {
       setPreview({ html: htmlCode, css: cssCode, js: jsCode });
     } else {
       // Re-apply the current transformation to the new code
-      const result = applyTransform(htmlCode, cssCode, selectedPattern);
+      const result = applyTransform(htmlCode, cssCode, selectedPattern, fieldMapping);
       if (result.tableCount > 0) {
         setPreview({
           html: result.html,
@@ -197,7 +204,7 @@ export default function TransformPage() {
         setPreview({ html: htmlCode, css: cssCode, js: jsCode });
       }
     }
-  }, [htmlCode, cssCode, jsCode, selectedPattern]);
+  }, [htmlCode, cssCode, jsCode, selectedPattern, fieldMapping]);
 
   const handleTransform = () => {
     // Load the latest code from localStorage before transforming
@@ -217,7 +224,7 @@ export default function TransformPage() {
       return;
     }
 
-    const result = applyTransform(latestHtml, latestCss, selectedPattern);
+    const result = applyTransform(latestHtml, latestCss, selectedPattern, fieldMapping);
     
     if (result.tableCount === 0) {
       setLiveMessage("No tables found in HTML. Add a <table> element to use transforms.");
