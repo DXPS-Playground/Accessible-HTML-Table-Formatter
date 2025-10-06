@@ -328,7 +328,7 @@ export default function TransformPage() {
             <span className="text-sm font-medium">Device and Mobile Pattern Settings</span>
           </AccordionTrigger>
           <AccordionContent>
-            <div className="space-y-4">
+            <div>
               {/* Device Controls */}
               <DeviceControls
                 selectedDevice={selectedDevice}
