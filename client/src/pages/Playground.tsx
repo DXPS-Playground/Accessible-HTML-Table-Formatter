@@ -117,8 +117,7 @@ export default function Playground() {
   const [isRotated, setIsRotated] = useState(false);
   
   const [viewMode, setViewMode] = useState<"preview" | "source">("preview");
-  const [showNormalView, setShowNormalView] = useState(true);
-  const [showTransformedView, setShowTransformedView] = useState(false);
+  const [contentMode, setContentMode] = useState<"normal" | "transformed">("normal");
 
   useEffect(() => {
     handleRun();
@@ -424,8 +423,8 @@ export default function Playground() {
                 <div className="flex items-center gap-1.5">
                   <Checkbox
                     id="show-normal"
-                    checked={showNormalView}
-                    onCheckedChange={(checked) => setShowNormalView(checked as boolean)}
+                    checked={contentMode === "normal"}
+                    onCheckedChange={(checked) => setContentMode(checked ? "normal" : "transformed")}
                     data-testid="checkbox-normal-view"
                   />
                   <Label htmlFor="show-normal" className="text-xs font-normal cursor-pointer">
@@ -435,8 +434,8 @@ export default function Playground() {
                 <div className="flex items-center gap-1.5">
                   <Checkbox
                     id="show-transformed"
-                    checked={showTransformedView}
-                    onCheckedChange={(checked) => setShowTransformedView(checked as boolean)}
+                    checked={contentMode === "transformed"}
+                    onCheckedChange={(checked) => setContentMode(checked ? "transformed" : "normal")}
                     data-testid="checkbox-transformed-view"
                   />
                   <Label htmlFor="show-transformed" className="text-xs font-normal cursor-pointer">
@@ -474,9 +473,9 @@ export default function Playground() {
             {viewMode === "preview" ? (
               <PreviewFrame
                 title={`Device Preview - ${selectedDevice}`}
-                html={showNormalView && !showTransformedView ? htmlCode : preview.html}
-                css={showNormalView && !showTransformedView ? cssCode : preview.css}
-                js={showNormalView && !showTransformedView ? jsCode : preview.js}
+                html={contentMode === "normal" ? htmlCode : preview.html}
+                css={contentMode === "normal" ? cssCode : preview.css}
+                js={contentMode === "normal" ? jsCode : preview.js}
                 width={getDeviceDimensions().width}
                 height={getDeviceDimensions().height}
                 zoom={zoom}
@@ -491,7 +490,7 @@ export default function Playground() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => handleCopy(showNormalView && !showTransformedView ? htmlCode : preview.html, "HTML Source")}
+                      onClick={() => handleCopy(contentMode === "normal" ? htmlCode : preview.html, "HTML Source")}
                       data-testid="button-copy-source"
                       className="gap-2"
                     >
@@ -510,7 +509,7 @@ export default function Playground() {
                   </div>
                   <div className="border rounded-lg bg-muted/20 p-4">
                     <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
-                      {showNormalView && !showTransformedView ? htmlCode : preview.html}
+                      {contentMode === "normal" ? htmlCode : preview.html}
                     </pre>
                   </div>
                 </div>
