@@ -508,8 +508,8 @@ export default function TransformPage() {
                   variant="outline"
                   data-testid="button-configure"
                   className="gap-2"
-                  disabled={selectedPattern !== "card-list"}
-                  title={selectedPattern !== "card-list" ? "Only available for Card List pattern" : "Configure field layout"}
+                  disabled={selectedPattern === "none"}
+                  title={selectedPattern === "none" ? "Select a pattern to configure layout" : "Configure field layout"}
                 >
                   <Settings className="w-4 h-4" />
                   Configure Layout
