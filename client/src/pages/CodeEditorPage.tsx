@@ -364,6 +364,7 @@ export default function CodeEditorPage() {
                   headerActions={
                     <>
                       <Button
+                        type="button"
                         size="sm"
                         variant="default"
                         onClick={handleRun}
@@ -374,6 +375,7 @@ export default function CodeEditorPage() {
                         <span className="text-xs">Run Code</span>
                       </Button>
                       <Button
+                        type="button"
                         size="sm"
                         variant="ghost"
                         onClick={formatHTML}
