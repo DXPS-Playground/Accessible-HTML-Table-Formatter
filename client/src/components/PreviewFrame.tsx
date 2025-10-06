@@ -86,7 +86,7 @@ export default function PreviewFrame({
               data-testid="button-view-preview"
               className="h-7 gap-1 px-2"
             >
-              <Eye className="w-3.5 h-3.5" />
+              {viewMode === "preview" && <Eye className="w-3.5 h-3.5" />}
               <span className="text-xs">Preview</span>
             </Button>
             <Button
@@ -96,7 +96,7 @@ export default function PreviewFrame({
               data-testid="button-view-source"
               className="h-7 gap-1 px-2"
             >
-              <Code2 className="w-3.5 h-3.5" />
+              {viewMode === "preview" && <Code2 className="w-3.5 h-3.5" />}
               <span className="text-xs">Source</span>
             </Button>
           </div>
