@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Play, HelpCircle, ChevronUp, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import CodeEditor from "@/components/CodeEditor";
 import PreviewFrame from "@/components/PreviewFrame";
 import PatternSelector, { MobilePattern } from "@/components/PatternSelector";
@@ -94,6 +96,8 @@ export default function Playground() {
   
   const [hints, setHints] = useState<string[]>([]);
   const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
+  const [showNormalPreview, setShowNormalPreview] = useState(true);
+  const [showResponsivePreview, setShowResponsivePreview] = useState(true);
 
   useEffect(() => {
     handleRun();
@@ -295,33 +299,67 @@ export default function Playground() {
               Transform
             </Button>
             <div className="flex-1" />
-            <div className="text-xs text-muted-foreground">
-              Responsive preview: ≤600px
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="show-normal"
+                  checked={showNormalPreview}
+                  onCheckedChange={(checked) => setShowNormalPreview(checked as boolean)}
+                  data-testid="checkbox-normal-preview"
+                />
+                <Label htmlFor="show-normal" className="text-sm font-normal cursor-pointer">
+                  Normal
+                </Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="show-responsive"
+                  checked={showResponsivePreview}
+                  onCheckedChange={(checked) => setShowResponsivePreview(checked as boolean)}
+                  data-testid="checkbox-responsive-preview"
+                />
+                <Label htmlFor="show-responsive" className="text-sm font-normal cursor-pointer">
+                  Responsive (≤600px)
+                </Label>
+              </div>
             </div>
           </div>
 
           {/* Previews */}
-          <div className="flex-1 grid grid-cols-2 gap-4 p-4 overflow-hidden">
-            <PreviewFrame
-              title="Normal Preview"
-              html={normalPreview.html}
-              css={normalPreview.css}
-              js={normalPreview.js}
-              showDot={true}
-              dotColor="blue"
-              data-testid="preview-normal"
-            />
-            <PreviewFrame
-              title="Responsive Alternative (≤600px)"
-              html={responsivePreview.html}
-              css={responsivePreview.css}
-              js={responsivePreview.js}
-              maxWidth="600px"
-              showDot={true}
-              dotColor="orange"
-              data-testid="preview-responsive"
-            />
+          <div className={`flex-1 gap-4 p-4 overflow-hidden ${
+            showNormalPreview && showResponsivePreview ? 'grid grid-cols-2' : 
+            showNormalPreview || showResponsivePreview ? 'flex' : 
+            'hidden'
+          }`}>
+            {showNormalPreview && (
+              <PreviewFrame
+                title="Normal Preview"
+                html={normalPreview.html}
+                css={normalPreview.css}
+                js={normalPreview.js}
+                showDot={true}
+                dotColor="blue"
+                data-testid="preview-normal"
+              />
+            )}
+            {showResponsivePreview && (
+              <PreviewFrame
+                title="Responsive Alternative (≤600px)"
+                html={responsivePreview.html}
+                css={responsivePreview.css}
+                js={responsivePreview.js}
+                maxWidth="600px"
+                showDot={true}
+                dotColor="orange"
+                data-testid="preview-responsive"
+              />
+            )}
           </div>
+          {!showNormalPreview && !showResponsivePreview && (
+            <div className="flex-1 flex items-center justify-center text-muted-foreground">
+              <p>Select at least one preview to display</p>
+            </div>
+          )}
 
           {/* Live Region */}
           <LiveRegion message={liveMessage} type={liveMessageType} />
