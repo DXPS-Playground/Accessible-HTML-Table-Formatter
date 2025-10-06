@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Play, HelpCircle, ChevronUp, ChevronDown, Copy, Check, Download } from "lucide-react";
+import { Play, HelpCircle, ChevronUp, ChevronDown, Copy, Check, Download, Code2, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -108,13 +108,17 @@ export default function Playground() {
   const [hints, setHints] = useState<string[]>([]);
   const [isEditorsCollapsed, setIsEditorsCollapsed] = useState(false);
   const [showHtmlEditor, setShowHtmlEditor] = useState(true);
-  const [showCssEditor, setShowCssEditor] = useState(true);
-  const [showJsEditor, setShowJsEditor] = useState(true);
+  const [showCssEditor, setShowCssEditor] = useState(false);
+  const [showJsEditor, setShowJsEditor] = useState(false);
   const [copiedSection, setCopiedSection] = useState<string | null>(null);
   
   const [selectedDevice, setSelectedDevice] = useState("iPhone 12 Pro");
   const [zoom, setZoom] = useState(100);
   const [isRotated, setIsRotated] = useState(false);
+  
+  const [viewMode, setViewMode] = useState<"preview" | "source">("preview");
+  const [showNormalView, setShowNormalView] = useState(true);
+  const [showTransformedView, setShowTransformedView] = useState(false);
 
   useEffect(() => {
     handleRun();
@@ -413,19 +417,105 @@ export default function Playground() {
             currentHeight={getDeviceDimensions().height}
           />
 
+          {/* View Controls */}
+          <div className="h-12 px-4 flex items-center justify-between border-b border-border bg-muted/10">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                  <Checkbox
+                    id="show-normal"
+                    checked={showNormalView}
+                    onCheckedChange={(checked) => setShowNormalView(checked as boolean)}
+                    data-testid="checkbox-normal-view"
+                  />
+                  <Label htmlFor="show-normal" className="text-xs font-normal cursor-pointer">
+                    Normal View
+                  </Label>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Checkbox
+                    id="show-transformed"
+                    checked={showTransformedView}
+                    onCheckedChange={(checked) => setShowTransformedView(checked as boolean)}
+                    data-testid="checkbox-transformed-view"
+                  />
+                  <Label htmlFor="show-transformed" className="text-xs font-normal cursor-pointer">
+                    Transformed View
+                  </Label>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant={viewMode === "preview" ? "default" : "outline"}
+                onClick={() => setViewMode("preview")}
+                data-testid="button-view-preview"
+                className="gap-2"
+              >
+                <Eye className="w-4 h-4" />
+                Preview
+              </Button>
+              <Button
+                size="sm"
+                variant={viewMode === "source" ? "default" : "outline"}
+                onClick={() => setViewMode("source")}
+                data-testid="button-view-source"
+                className="gap-2"
+              >
+                <Code2 className="w-4 h-4" />
+                Source (HTML)
+              </Button>
+            </div>
+          </div>
+
           {/* Preview */}
           <div className="flex-1 overflow-hidden">
-            <PreviewFrame
-              title={`Device Preview - ${selectedDevice}`}
-              html={preview.html}
-              css={preview.css}
-              js={preview.js}
-              width={getDeviceDimensions().width}
-              height={getDeviceDimensions().height}
-              zoom={zoom}
-              showDot={false}
-              data-testid="preview-device"
-            />
+            {viewMode === "preview" ? (
+              <PreviewFrame
+                title={`Device Preview - ${selectedDevice}`}
+                html={showNormalView && !showTransformedView ? htmlCode : preview.html}
+                css={showNormalView && !showTransformedView ? cssCode : preview.css}
+                js={showNormalView && !showTransformedView ? jsCode : preview.js}
+                width={getDeviceDimensions().width}
+                height={getDeviceDimensions().height}
+                zoom={zoom}
+                showDot={false}
+                data-testid="preview-device"
+              />
+            ) : (
+              <div className="h-full overflow-auto bg-card p-6">
+                <div className="max-w-4xl mx-auto">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-semibold text-foreground">HTML Source</h3>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleCopy(showNormalView && !showTransformedView ? htmlCode : preview.html, "HTML Source")}
+                      data-testid="button-copy-source"
+                      className="gap-2"
+                    >
+                      {copiedSection === "HTML Source" ? (
+                        <>
+                          <Check className="w-4 h-4" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4" />
+                          Copy
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  <div className="border rounded-lg bg-muted/20 p-4">
+                    <pre className="text-sm font-mono whitespace-pre-wrap break-words text-foreground">
+                      {showNormalView && !showTransformedView ? htmlCode : preview.html}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Live Region */}
